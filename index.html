@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Clean Directory Kit — 54 Verified Free &amp; No-Badge Directories</title>
+  <style>
+    :root {
+      --bg: #FAF9F5;
+      --surface: #F2EFE8;
+      --surface-hover: #EAE5DB;
+      --ink: #181817;
+      --ink-muted: #5C5A54;
+      --border: #E4E1D8;
+      --border-strong: #CFC9BC;
+      --accent: #1F4E3D;
+      --accent-soft: #E5EFEA;
+      --warn: #8A4B08;
+      --warn-soft: #F7EBDD;
+      --danger: #8E2A23;
+      --danger-soft: #F6E4E2;
+      --info: #22496E;
+      --info-soft: #E4EDF5;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    /* Header */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .masthead-copy {
+      max-width: 720px;
+      min-width: 0;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 6px;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 600;
+      line-height: 1.18;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+      padding: 9px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover {
+      background: #2E2E2B;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink-muted);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-secondary.confirming {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .feedback-bar {
+      min-height: 22px;
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    /* Audit Funnel Strip */
+    .funnel-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .funnel-cell {
+      background: var(--bg);
+      padding: 13px 14px;
+      min-width: 0;
+    }
+
+    .funnel-cell.highlight {
+      background: var(--surface);
+    }
+
+    .funnel-step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin: 0 0 4px;
+    }
+
+    .funnel-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 3px;
+    }
+
+    .funnel-cell.highlight .funnel-num {
+      color: var(--accent);
+    }
+
+    .funnel-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Progress Section */
+    .progress-panel {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .progress-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px 16px;
+      margin-bottom: 8px;
+    }
+
+    .progress-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .progress-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .progress-stats strong {
+      color: var(--ink);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .progress-fill-live {
+      background: var(--accent);
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .progress-fill-submitted {
+      background: var(--info);
+      height: 100%;
+      transition: width 0.2s ease;
+    }
+
+    /* Guide Details Card */
+    .guide-details {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    .guide-summary {
+      cursor: pointer;
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink);
+    }
+
+    .guide-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .guide-toggle-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 400;
+      flex-shrink: 0;
+    }
+
+    .guide-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .guide-item {
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .guide-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+
+    .guide-item-title .mono-count {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--danger);
+    }
+
+    .guide-item p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .guide-callout {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--warn-soft);
+      border-left: 3px solid var(--warn);
+      border-radius: 4px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .guide-callout p {
+      margin: 0;
+    }
+
+    .guide-callout p + p {
+      margin-top: 6px;
+    }
+
+    /* Controls */
+    .controls {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .pill {
+      appearance: none;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      padding: 6px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .pill:hover {
+      background: var(--surface);
+    }
+
+    .pill.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .pill-count {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+    }
+
+    .search-wrap {
+      flex: 1 1 260px;
+      min-width: 0;
+      max-width: 460px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .btn-link {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .btn-link[hidden] {
+      display: none;
+    }
+
+    /* Directory Table */
+    .list-wrap {
+      margin-top: 14px;
+      border-top: 1px solid var(--border-strong);
+    }
+
+    .dir-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .dir-table thead th {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--bg);
+    }
+
+    .dir-table tbody tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dir-table tbody tr:hover {
+      background: var(--surface);
+    }
+
+    .dir-table td {
+      padding: 12px 8px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .col-num { width: 42px; }
+    .col-dir { width: 22%; }
+    .col-dr { width: 72px; }
+    .col-attr { width: 17%; }
+    .col-notes { width: 25%; }
+    .col-track { width: 25%; }
+
+    .row-id {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .dir-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink);
+      margin: 0 0 3px;
+    }
+
+    .dir-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .dir-links a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .dir-links a.secondary-link {
+      color: var(--ink-muted);
+    }
+
+    .group-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .dr-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .dr-tier {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.3;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+    }
+
+    .badge-dofollow {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #C3DCD0;
+    }
+
+    .badge-mixed {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: #C5D7E8;
+    }
+
+    .badge-fast {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: #E7CCA9;
+    }
+
+    .badge-nonai {
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .guidance-text {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .status-btn {
+      appearance: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .status-btn:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+
+    .status-btn.active[data-status="Todo"] {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .status-btn.active[data-status="Submitted"] {
+      background: var(--info);
+      color: #FFFFFF;
+      border-color: var(--info);
+    }
+
+    .status-btn.active[data-status="Live"] {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .status-btn.active[data-status="Skipped"] {
+      background: var(--ink-muted);
+      color: #FFFFFF;
+      border-color: var(--ink-muted);
+    }
+
+    .note-input {
+      width: 100%;
+      padding: 6px 8px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+    }
+
+    .note-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .empty-state {
+      padding: 36px 16px;
+      text-align: center;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .funnel-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .guide-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 860px) {
+      .page {
+        padding: 18px 12px 44px;
+      }
+
+      .dir-table,
+      .dir-table tbody,
+      .dir-table tr,
+      .dir-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .dir-table thead {
+        display: none;
+      }
+
+      .dir-table tbody tr {
+        padding: 14px 0;
+      }
+
+      .dir-table tbody tr:hover {
+        background: transparent;
+      }
+
+      .dir-table td {
+        padding: 4px 0;
+      }
+
+      .col-num, .col-dir, .col-dr, .col-attr, .col-notes, .col-track {
+        width: 100%;
+      }
+
+      .mobile-inline-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .funnel-strip,
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .btn {
+        flex: 1 1 auto;
+        text-align: center;
+      }
+
+      .pill {
+        font-size: 12px;
+        padding: 5px 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div class="masthead-copy">
+        <p class="kicker">Clean Directory Kit · 100% Offline Local Tracker</p>
+        <h1>54 Verified Free &amp; No-Badge Directories</h1>
+        <p class="subtitle">White-hat SaaS, indie maker, open-source, and AI submission pool filtered from 1,124 audited domains. Zero network calls; progress stays in your browser.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-export" class="btn btn-primary">Export My Progress CSV</button>
+        <button type="button" id="btn-reset" class="btn btn-secondary">Reset Progress</button>
+      </div>
+    </header>
+
+    <div id="feedback-bar" class="feedback-bar" role="status" aria-live="polite"></div>
+
+    <section class="funnel-strip" aria-label="Audit Funnel Summary">
+      <div class="funnel-cell">
+        <p class="funnel-step">Stage 1 · Audited</p>
+        <p class="funnel-num">1,124</p>
+        <p class="funnel-desc">Directories audited across global SaaS, indie &amp; AI lists</p>
+      </div>
+      <div class="funnel-cell">
+        <p class="funnel-step">Stage 2 · Blacklisted</p>
+        <p class="funnel-num">333 (29.6%)</p>
+        <p class="funnel-desc">Incl. 22 High-Risk Poison (14 PBN clones + 8 casino hijacks)</p>
+      </div>
+      <div class="funnel-cell">
+        <p class="funnel-step">Stage 3 · Alive Pool</p>
+        <p class="funnel-num">791</p>
+        <p class="funnel-desc">75.1% free queue ghosted · 70 coercive badge traps removed</p>
+      </div>
+      <div class="funnel-cell highlight">
+        <p class="funnel-step">Stage 4 · Tier-S Core</p>
+        <p class="funnel-num">54 (4.8%)</p>
+        <p class="funnel-desc">Verified free, no mandatory sitewide badge, live targets</p>
+      </div>
+    </section>
+
+    <section class="progress-panel" aria-label="Personal Submission Progress">
+      <div class="progress-top">
+        <h2 class="progress-title">My Local Submission Progress</h2>
+        <div class="progress-stats" id="progress-stats">
+          <span>Todo: <strong id="count-todo">54</strong></span>
+          <span>Submitted: <strong id="count-submitted">0</strong></span>
+          <span>Live: <strong id="count-live">0</strong></span>
+          <span>Skipped: <strong id="count-skipped">0</strong></span>
+          <span>Done: <strong id="count-pct">0%</strong></span>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="bar-live" class="progress-fill-live" style="width: 0%;"></div>
+        <div id="bar-submitted" class="progress-fill-submitted" style="width: 0%;"></div>
+      </div>
+    </section>
+
+    <details class="guide-details" id="blacklist-guide">
+      <summary class="guide-summary">
+        <span>Why 333 Were Blacklisted &amp; 70 Badge Traps (6 类外链黑名单避坑指南)</span>
+        <span class="guide-toggle-hint">Expand / Collapse</span>
+      </summary>
+      <div class="guide-body">
+        <div class="guide-grid">
+          <div class="guide-item">
+            <h3 class="guide-item-title">1. Dead &amp; Abandoned Endpoints · <span class="mono-count">161 (48.3%)</span></h3>
+            <p>HTTP 404/410/5xx responses, expired SSL certificates, or permanently broken submission forms that waste hours.</p>
+          </div>
+          <div class="guide-item">
+            <h3 class="guide-item-title">2. Irrelevant Spam &amp; Scraped Noise · <span class="mono-count">101 (30.3%)</span></h3>
+            <p>Off-topic automated scraper catalogs with zero human curation, thin pages, and no real referral traffic.</p>
+          </div>
+          <div class="guide-item">
+            <h3 class="guide-item-title">3. Duplicate Mirrors &amp; Thin Clones · <span class="mono-count">24 (7.2%)</span></h3>
+            <p>Identical boilerplate directory databases reskinned across throwaway domains by the same operator.</p>
+          </div>
+          <div class="guide-item">
+            <h3 class="guide-item-title">4. High-Risk Poison Domains · <span class="mono-count">22 (6.6%)</span></h3>
+            <p>14 Fiverr cloned PBN link farms plus 8 expired directory domains hijacked by online casino, slot, and sports betting operators.</p>
+          </div>
+          <div class="guide-item">
+            <h3 class="guide-item-title">5. Zero-SEO Pure Lookup Scrapers · <span class="mono-count">18 (5.4%)</span></h3>
+            <p>Automated WHOIS or traffic estimation lookup pages carrying no genuine editorial discovery or link value.</p>
+          </div>
+          <div class="guide-item">
+            <h3 class="guide-item-title">6. Strict Anti-Self-Promo Networks · <span class="mono-count">7 (2.1%)</span></h3>
+            <p>Conglomerate forum networks that swiftly delete promotional posts and blacklist root domains across sister sites.</p>
+          </div>
+        </div>
+        <div class="guide-callout">
+          <p><strong>The 70 Badge-Trap Directories:</strong> Many surviving directories stall free submissions for 7–15 days to coerce founders into embedding a sitewide homepage or footer <code>dofollow</code> badge—or paying $14.99+ fast-track fees. That trades your domain equity to inflate their DR while risking Google Link Scheme penalties.</p>
+          <p><strong>75.1% Free Queue Ghosting:</strong> Across 285 tracked free submissions in the wider pool, 214 received no response (and only 5 of 36 Awesome-list PRs were merged). Start with the 54 clean Tier-S targets below and run <code>check_directories.py</code> before every campaign.</p>
+        </div>
+      </div>
+    </details>
+
+    <section class="controls" aria-label="Filter and Search Controls">
+      <div class="control-row" id="quick-filters" role="group" aria-label="Quick Filters">
+        <span class="control-label">Filters</span>
+        <button type="button" class="pill active" data-filter="all">All <span class="pill-count" data-count="all">(54)</span></button>
+        <button type="button" class="pill" data-filter="non_ai">Non-AI Friendly · 非 AI 可投 <span class="pill-count" data-count="non_ai"></span></button>
+        <button type="button" class="pill" data-filter="no_badge">No Badge Required · 免挂徽章 <span class="pill-count" data-count="no_badge"></span></button>
+        <button type="button" class="pill" data-filter="dofollow">Verified Dofollow <span class="pill-count" data-count="dofollow"></span></button>
+        <button type="button" class="pill" data-filter="fast">Fast Approval · 快审优先 <span class="pill-count" data-count="fast"></span></button>
+        <button type="button" class="pill" data-filter="dr70">DR 70+ <span class="pill-count" data-count="dr70"></span></button>
+      </div>
+
+      <div class="control-row" id="group-filters" role="group" aria-label="Group Filters">
+        <span class="control-label">Groups</span>
+        <button type="button" class="pill active" data-group="ALL">All Groups <span class="pill-count" data-gcount="ALL"></span></button>
+        <button type="button" class="pill" data-group="Group A">Group A · SaaS Entities <span class="pill-count" data-gcount="Group A"></span></button>
+        <button type="button" class="pill" data-group="Group B">Group B · Indie &amp; GitHub <span class="pill-count" data-gcount="Group B"></span></button>
+        <button type="button" class="pill" data-group="Group C">Group C · AI Directories <span class="pill-count" data-gcount="Group C"></span></button>
+      </div>
+
+      <div class="search-row">
+        <div class="search-wrap">
+          <input type="search" id="search-input" class="search-input" placeholder="Search by name, domain, group, or submission tip..." aria-label="Search directories">
+        </div>
+        <div class="result-meta">
+          <span id="visible-count">Showing 54 of 54 directories</span>
+          <button type="button" id="btn-clear-filters" class="btn-link" hidden>Clear Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="list-wrap" aria-label="Directory Table">
+      <table class="dir-table">
+        <thead>
+          <tr>
+            <th class="col-num">No.</th>
+            <th class="col-dir">Directory</th>
+            <th class="col-dr">Ref DR</th>
+            <th class="col-attr">Attributes</th>
+            <th class="col-notes">Submission Tip</th>
+            <th class="col-track">Status &amp; Local Note</th>
+          </tr>
+        </thead>
+        <tbody id="directory-tbody"></tbody>
+      </table>
+      <div id="empty-state" class="empty-state" hidden>
+        No directories match your current filters. Clear filters to view all 54 verified targets.
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Local-only dataset snapshot (Dec 2026). Re-verify live endpoints with scripts/check_directories.py before launching.</span>
+      <span>Stored locally in browser localStorage · Zero analytics · MIT License</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "clean_directory_kit_progress_v1";
+      var STATUSES = ["Todo", "Submitted", "Live", "Skipped"];
+      var DIRECTORIES = [{"id":1,"name":"Trustpilot","url":"https://www.trustpilot.com","submit_url":"https://business.trustpilot.com/","group":"Group A","ref_dr":93,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Claim your root domain with a domain-matched business email to build a verified brand entity profile."},{"id":2,"name":"SourceForge","url":"https://sourceforge.net","submit_url":"https://sourceforge.net/software/vendors/new","group":"Group A","ref_dr":92,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"dofollow","review_speed":"medium","notes":"Free vendor listing covers both open-source and commercial web SaaS tools; complete feature tags and pricing tiers."},{"id":3,"name":"Crunchbase","url":"https://www.crunchbase.com","submit_url":"https://www.crunchbase.com/add-new","group":"Group A","ref_dr":91,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Create an organization profile with consistent brand description, founding year, and official homepage URL."},{"id":4,"name":"G2","url":"https://www.g2.com","submit_url":"https://www.g2.com/products/new","group":"Group A","ref_dr":91,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"slow","notes":"Requires a corporate domain email and clear B2B or productivity software category fit; manual editorial verification takes 1-3 weeks."},{"id":5,"name":"Capterra","url":"https://www.capterra.com","submit_url":"https://www.capterra.com/vendors/sign-up","group":"Group A","ref_dr":91,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"slow","notes":"Part of Gartner Digital Markets; a single approved vendor profile often syndicates across GetApp and Software Advice."},{"id":6,"name":"Clutch","url":"https://clutch.co","submit_url":"https://clutch.co/get-listed","group":"Group A","ref_dr":91,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Strong B2B authority profile for studios, agencies, and commercial software vendors; verify company contact details."},{"id":7,"name":"ProvenExpert","url":"https://www.provenexpert.com","submit_url":"https://www.provenexpert.com/en-us/signup/","group":"Group A","ref_dr":91,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Free basic profile provides a clean public business listing page with direct website link and customer review aggregation."},{"id":8,"name":"GetApp","url":"https://www.getapp.com","submit_url":"https://www.getapp.com/vendors","group":"Group A","ref_dr":90,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"slow","notes":"Submit through the Gartner Digital Markets vendor portal with high-resolution product screenshots and accurate pricing model."},{"id":9,"name":"Slashdot","url":"https://slashdot.org","submit_url":"https://slashdot.org/software/vendors/new","group":"Group A","ref_dr":90,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"dofollow","review_speed":"medium","notes":"Software directory shares the SourceForge vendor onboarding flow; add concise technical specs and supported platforms."},{"id":10,"name":"Software Advice","url":"https://www.softwareadvice.com","submit_url":"https://www.softwareadvice.com/vendors/","group":"Group A","ref_dr":88,"dr_tier":"DR 80-89","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"slow","notes":"High-trust software comparison listing aligned with Capterra and GetApp; keep feature descriptions factual and non-promotional."},{"id":11,"name":"Wellfound","url":"https://wellfound.com","submit_url":"https://wellfound.com/recruit/overview","group":"Group A","ref_dr":86,"dr_tier":"DR 80-89","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Create a public startup company profile with founder bio, product summary, and homepage URL even before hiring."},{"id":12,"name":"F6S","url":"https://www.f6s.com","submit_url":"https://www.f6s.com/","group":"Group A","ref_dr":83,"dr_tier":"DR 80-89","accepts_non_ai":true,"no_badge_required":true,"link_type":"dofollow","review_speed":"fast","notes":"Free startup profile publishes quickly with an indexable company page and direct homepage link; fill in industry tags."},{"id":13,"name":"AlternativeTo","url":"https://alternativeto.net","submit_url":"https://alternativeto.net/manage-item/","group":"Group A","ref_dr":79,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Tag accurate incumbent alternatives and licensing model (Web, Free, Freemium, Open Source); editors reject hype copy."},{"id":14,"name":"SaaSHub","url":"https://www.saashub.com","submit_url":"https://www.saashub.com/submit","group":"Group A","ref_dr":79,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"mixed","review_speed":"fast","notes":"Fast free listing with strong comparison pages; optional verification badges exist but are not required to stay listed."},{"id":15,"name":"StackShare","url":"https://stackshare.io","submit_url":"https://stackshare.io/submit/","group":"Group A","ref_dr":79,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Best suited for developer tools, APIs, and SaaS utilities; provide a clean square logo and clear developer use case."},{"id":16,"name":"Alternative.me","url":"https://alternative.me","submit_url":"https://alternative.me/how-to/submit-software/","group":"Group A","ref_dr":77,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Follow the software submission guide and specify exact desktop or web alternatives your tool replaces."},{"id":17,"name":"Webwiki","url":"https://www.webwiki.com","submit_url":"https://www.webwiki.com/info/add-website.html","group":"Group A","ref_dr":77,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Automated metadata crawl generates a clean website summary page; ensure your homepage title and meta description are polished first."},{"id":18,"name":"SoftwareSuggest","url":"https://www.softwaresuggest.com","submit_url":"https://www.softwaresuggest.com/vendors","group":"Group A","ref_dr":77,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Free basic vendor listing accepts web apps and business tools; upload 3+ clear interface screenshots to pass moderation."},{"id":19,"name":"EU-Startups","url":"https://www.eu-startups.com","submit_url":"https://www.eu-startups.com/directory/?wpbdp_view=submit_listing","group":"Group A","ref_dr":76,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Free startup directory focused on European teams and startups operating in the EU; include concise product traction details."},{"id":20,"name":"SoftwareWorld","url":"https://www.softwareworld.co","submit_url":"https://www.softwareworld.co/vendor/listing/create/","group":"Group A","ref_dr":75,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Complete all standard vendor fields including pricing tiers and core workflow features for clean editorial approval."},{"id":21,"name":"Crozdesk","url":"https://crozdesk.com","submit_url":"https://vendor.revleads.com/user/signup","group":"Group A","ref_dr":74,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Uses the RevLeads vendor portal for free product submissions; keep marketing claims factual and specify integrations."},{"id":22,"name":"SaaSWorthy","url":"https://www.saasworthy.com","submit_url":"https://www.saasworthy.com/offerings","group":"Group A","ref_dr":72,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Free SaaS catalog listing with structured comparison tables; submit an accurate pricing breakdown and target user segment."},{"id":23,"name":"free-for.dev (GitHub)","url":"https://github.com/ripienaar/free-for-dev","submit_url":"https://github.com/ripienaar/free-for-dev/blob/master/CONTRIBUTING.md","group":"Group B","ref_dr":96,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Actively maintained GitHub list for genuinely free developer tiers; strictly follow alphabetical order and exact free-tier limits in your PR."},{"id":24,"name":"Design Resources for Developers (GitHub)","url":"https://github.com/bradtraversy/design-resources-for-developers","submit_url":"https://github.com/bradtraversy/design-resources-for-developers/blob/master/contributing.md","group":"Group B","ref_dr":96,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Active open-source directory for UI, SVG, typography, color, and asset tools; match existing Markdown table formatting exactly."},{"id":25,"name":"DEV Resources (GitHub)","url":"https://github.com/marcelscruz/dev-resources","submit_url":"https://github.com/marcelscruz/dev-resources/blob/main/CONTRIBUTING.md","group":"Group B","ref_dr":96,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Actively maintained developer resource repository powering a public web catalog; add your entry in the matching category data file via PR."},{"id":26,"name":"llms-txt-hub (GitHub)","url":"https://github.com/thedaviddias/llms-txt-hub","submit_url":"https://github.com/thedaviddias/llms-txt-hub/blob/main/CONTRIBUTING.md","group":"Group B","ref_dr":96,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Publish a valid /llms.txt file on your root domain first, then open a clean PR following the repository schema to get indexed."},{"id":27,"name":"Product Hunt","url":"https://www.producthunt.com","submit_url":"https://www.producthunt.com/posts/new","group":"Group B","ref_dr":90,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"mixed","review_speed":"fast","notes":"Prepare a crisp 60-character tagline, 3-5 gallery visuals, and a maker comment explaining the exact problem solved; schedule at 00:01 PT."},{"id":28,"name":"Hacker News (Show HN)","url":"https://news.ycombinator.com","submit_url":"https://news.ycombinator.com/submit","group":"Group B","ref_dr":90,"dr_tier":"DR 90+","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Prefix title with Show HN:, link directly to a live tryable demo without a login wall, and share technical architecture notes in the first comment."},{"id":29,"name":"Uneed","url":"https://www.uneed.best","submit_url":"https://www.uneed.best/submit-a-tool","group":"Group B","ref_dr":77,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"mixed","review_speed":"medium","notes":"Free launch queue is available without mandatory badge installation; provide a clean OG image and concise value proposition."},{"id":30,"name":"PeerPush","url":"https://peerpush.net","submit_url":"https://peerpush.net/submit","group":"Group B","ref_dr":72,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"dofollow","review_speed":"fast","notes":"Maker-friendly launchpad with quick moderation and clean product pages; complete category tags and maker profile before launching."},{"id":31,"name":"SideProjectors","url":"https://www.sideprojectors.com","submit_url":"https://www.sideprojectors.com/project/submit","group":"Group B","ref_dr":71,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"dofollow","review_speed":"fast","notes":"Free indie project showcase welcoming non-AI web tools and micro-SaaS; add a clear screenshot and tech stack summary."},{"id":32,"name":"PitchWall","url":"https://pitchwall.co","submit_url":"https://pitchwall.co/product/submit","group":"Group B","ref_dr":70,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"General startup and indie product showcase; submit a concise pitch deck style summary and crisp hero screenshot."},{"id":33,"name":"Sitelike","url":"https://www.sitelike.org","submit_url":"https://www.sitelike.org/add-site/","group":"Group B","ref_dr":70,"dr_tier":"DR 70-79","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Free similar-websites index; verify your homepage has clean canonical tags and clear English metadata before submitting."},{"id":34,"name":"Peerlist Launchpad","url":"https://peerlist.io","submit_url":"https://peerlist.io/launchpad","group":"Group B","ref_dr":68,"dr_tier":"DR 50-69","accepts_non_ai":true,"no_badge_required":true,"link_type":"mixed","review_speed":"fast","notes":"Weekly Monday launchpad for builders and engineers; fill out your maker profile and ship a concise demo video or GIF."},{"id":35,"name":"SpotSaaS","url":"https://www.spotsaas.com","submit_url":"https://www.spotsaas.com/get-listed","group":"Group B","ref_dr":66,"dr_tier":"DR 50-69","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Free SaaS discovery listing with structured feature checklists; include clear pricing plans and target team size."},{"id":36,"name":"Startup Ranking","url":"https://www.startupranking.com","submit_url":"https://www.startupranking.com/startup/create/url-validation","group":"Group B","ref_dr":62,"dr_tier":"DR 50-69","accepts_non_ai":true,"no_badge_required":true,"link_type":"dofollow","review_speed":"medium","notes":"Validates your live homepage URL during onboarding; connect official social handles to populate your startup profile cleanly."},{"id":37,"name":"Firsto","url":"https://firsto.co","submit_url":"https://firsto.co/projects/submit","group":"Group B","ref_dr":57,"dr_tier":"DR 50-69","accepts_non_ai":true,"no_badge_required":true,"link_type":"mixed","review_speed":"fast","notes":"Free weekly indie launch queue with no mandatory badge; clean tagline and live landing page URL help pass review quickly."},{"id":38,"name":"Launching Next","url":"https://www.launchingnext.com","submit_url":"https://www.launchingnext.com/submit/","group":"Group B","ref_dr":56,"dr_tier":"DR 50-69","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Long-running startup showcase accepting early-stage web tools; write an original 150-word description rather than pasting boilerplate."},{"id":39,"name":"Dev Hunt","url":"https://devhunt.org","submit_url":"https://devhunt.org/account/tools/new","group":"Group B","ref_dr":53,"dr_tier":"DR 50-69","accepts_non_ai":true,"no_badge_required":true,"link_type":"mixed","review_speed":"fast","notes":"Weekly launchpad specifically for developer tools, CLIs, APIs, and technical utilities; link a live docs page or GitHub repo."},{"id":40,"name":"FiveTaco","url":"https://fivetaco.com","submit_url":"https://fivetaco.com/submit","group":"Group B","ref_dr":53,"dr_tier":"DR 50-69","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Curated discovery list for indie apps and browser utilities; highlight one concrete workflow benefit in your summary."},{"id":41,"name":"StartupBase","url":"https://startupbase.io","submit_url":"https://startupbase.io/submissions/start","group":"Group B","ref_dr":45,"dr_tier":"DR <50","accepts_non_ai":true,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Community directory for early-stage makers and bootstrapped web products; include clean square icon and direct demo URL."},{"id":42,"name":"Findly.tools","url":"https://findly.tools","submit_url":"https://findly.tools/submit","group":"Group C","ref_dr":82,"dr_tier":"DR 80-89","accepts_non_ai":false,"no_badge_required":true,"link_type":"mixed","review_speed":"fast","notes":"Free submission path available for AI tools; provide clear AI workflow capabilities and transparent free/paid tier pricing."},{"id":43,"name":"Siteefy","url":"https://siteefy.com","submit_url":"https://siteefy.com/submit-tool","group":"Group C","ref_dr":77,"dr_tier":"DR 70-79","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Curated AI tool catalog with strong editorial taxonomy; describe concrete input-to-output examples to stand out in review."},{"id":44,"name":"FutureTools","url":"https://www.futuretools.io","submit_url":"https://www.futuretools.io/submit-a-tool","group":"Group C","ref_dr":69,"dr_tier":"DR 50-69","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Well-known curated AI directory with a clean free submission form; clearly state pricing model and primary AI category."},{"id":45,"name":"AITools.inc","url":"https://aitools.inc","submit_url":"https://aitools.inc/submit","group":"Group C","ref_dr":66,"dr_tier":"DR 50-69","accepts_non_ai":false,"no_badge_required":true,"link_type":"mixed","review_speed":"fast","notes":"Free listing queue with structured use-case tags; ensure your landing page clearly explains the AI functionality above the fold."},{"id":46,"name":"GPTs Hunter","url":"https://www.gptshunter.com","submit_url":"https://www.gptshunter.com/submit-gpt","group":"Group C","ref_dr":59,"dr_tier":"DR 50-69","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Free directory for AI agents, custom GPTs, and LLM-powered web apps; supply clean category tags and sample prompts."},{"id":47,"name":"FreeAI.run","url":"https://freeai.run","submit_url":"https://freeai.run/submit","group":"Group C","ref_dr":52,"dr_tier":"DR 50-69","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Directory highlighting AI tools with a genuine free tier or no-login trial; document free usage quotas clearly."},{"id":48,"name":"Insidr AI","url":"https://www.insidr.ai","submit_url":"https://www.insidr.ai/submit-tools/","group":"Group C","ref_dr":48,"dr_tier":"DR <50","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Clean editorial AI directory with straightforward free submission form; emphasize practical business or creator outcomes."},{"id":49,"name":"Best-AI.org","url":"https://best-ai.org","submit_url":"https://best-ai.org/submit-tool","group":"Group C","ref_dr":47,"dr_tier":"DR <50","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Offers a free standard listing queue without badge requirements; provide a concise 2-sentence summary and accurate pricing."},{"id":50,"name":"MarsX AI Directory","url":"https://www.marsx.dev","submit_url":"https://www.marsx.dev/ai-startups","group":"Group C","ref_dr":45,"dr_tier":"DR <50","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Community-curated AI startup index; link directly to your primary product page and summarize target persona clearly."},{"id":51,"name":"AgentWise","url":"https://agentwise.org","submit_url":"https://agentwise.org/submit","group":"Group C","ref_dr":42,"dr_tier":"DR <50","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Focused catalog for AI agents, workflow copilots, and automation tools; highlight supported models and integration points."},{"id":52,"name":"Ben's Bites News","url":"https://news.bensbites.com","submit_url":"https://news.bensbites.com/submit","group":"Group C","ref_dr":39,"dr_tier":"DR <50","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"AI builder news board; submit a direct link to an AI launch post, open-source repo, or interactive demo with a factual headline."},{"id":53,"name":"Phygital+ AI Library","url":"https://library.phygital.plus","submit_url":"https://library.phygital.plus/tool-submission","group":"Group C","ref_dr":38,"dr_tier":"DR <50","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"medium","notes":"Visual AI tool library covering image, audio, video, and generative workflows; specify modality tags during submission."},{"id":54,"name":"BroUseAI","url":"https://www.brouseai.com","submit_url":"https://www.brouseai.com/submission/ai","group":"Group C","ref_dr":35,"dr_tier":"DR <50","accepts_non_ai":false,"no_badge_required":true,"link_type":"nofollow","review_speed":"fast","notes":"Free AI tool listing with quick review turnaround; include clear use-case bullets and a working homepage preview."}];
+
+      var state = {
+        activeFilters: new Set(),
+        activeGroup: "ALL",
+        query: "",
+        progress: {},
+        resetConfirmTimer: null,
+        resetConfirming: false
+      };
+
+      var els = {
+        tbody: document.getElementById("directory-tbody"),
+        emptyState: document.getElementById("empty-state"),
+        visibleCount: document.getElementById("visible-count"),
+        searchInput: document.getElementById("search-input"),
+        btnClearFilters: document.getElementById("btn-clear-filters"),
+        btnExport: document.getElementById("btn-export"),
+        btnReset: document.getElementById("btn-reset"),
+        feedbackBar: document.getElementById("feedback-bar"),
+        quickFilters: document.getElementById("quick-filters"),
+        groupFilters: document.getElementById("group-filters"),
+        countTodo: document.getElementById("count-todo"),
+        countSubmitted: document.getElementById("count-submitted"),
+        countLive: document.getElementById("count-live"),
+        countSkipped: document.getElementById("count-skipped"),
+        countPct: document.getElementById("count-pct"),
+        barLive: document.getElementById("bar-live"),
+        barSubmitted: document.getElementById("bar-submitted")
+      };
+
+      function showFeedback(message) {
+        els.feedbackBar.textContent = message;
+      }
+
+      function safeHttpsUrl(rawUrl) {
+        try {
+          var parsed = new URL(String(rawUrl || ""));
+          if (parsed.protocol === "https:") {
+            return parsed.href;
+          }
+        } catch (err) {
+          return null;
+        }
+        return null;
+      }
+
+      function loadProgress() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            return {};
+          }
+          var clean = {};
+          Object.keys(parsed).forEach(function (k) {
+            var item = parsed[k];
+            if (item && typeof item === "object") {
+              var st = STATUSES.indexOf(item.status) !== -1 ? item.status : "Todo";
+              var note = typeof item.note === "string" ? item.note.slice(0, 500) : "";
+              clean[k] = { status: st, note: note };
+            }
+          });
+          return clean;
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function saveProgress() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+        } catch (err) {
+          showFeedback("Local storage is restricted in this browser session; progress stays in memory.");
+        }
+      }
+
+      function getEntryProgress(id) {
+        var key = String(id);
+        var entry = state.progress[key];
+        if (!entry) {
+          return { status: "Todo", note: "" };
+        }
+        return {
+          status: STATUSES.indexOf(entry.status) !== -1 ? entry.status : "Todo",
+          note: typeof entry.note === "string" ? entry.note : ""
+        };
+      }
+
+      function setEntryProgress(id, patch) {
+        var key = String(id);
+        var current = getEntryProgress(id);
+        state.progress[key] = {
+          status: patch.status !== undefined ? patch.status : current.status,
+          note: patch.note !== undefined ? patch.note : current.note
+        };
+        saveProgress();
+        updateProgressBar();
+      }
+
+      function matchesQuickFilter(item, filterKey) {
+        if (filterKey === "non_ai") return item.accepts_non_ai === true;
+        if (filterKey === "no_badge") return item.no_badge_required === true;
+        if (filterKey === "dofollow") return item.link_type === "dofollow";
+        if (filterKey === "fast") return item.review_speed === "fast";
+        if (filterKey === "dr70") return Number(item.ref_dr) >= 70;
+        return true;
+      }
+
+      function getFilteredDirectories() {
+        var q = state.query.trim().toLowerCase();
+        return DIRECTORIES.filter(function (item) {
+          if (state.activeGroup !== "ALL" && item.group !== state.activeGroup) {
+            return false;
+          }
+          var ok = true;
+          state.activeFilters.forEach(function (fkey) {
+            if (!matchesQuickFilter(item, fkey)) {
+              ok = false;
+            }
+          });
+          if (!ok) return false;
+
+          if (q) {
+            var haystack = (
+              item.name + " " +
+              item.url + " " +
+              item.notes + " " +
+              item.group + " " +
+              item.dr_tier + " " +
+              item.link_type
+            ).toLowerCase();
+            if (haystack.indexOf(q) === -1) {
+              return false;
+            }
+          }
+          return true;
+        });
+      }
+
+      function updateFilterCounts() {
+        var counts = {
+          all: DIRECTORIES.length,
+          non_ai: 0,
+          no_badge: 0,
+          dofollow: 0,
+          fast: 0,
+          dr70: 0
+        };
+        var gcounts = {
+          "ALL": DIRECTORIES.length,
+          "Group A": 0,
+          "Group B": 0,
+          "Group C": 0
+        };
+
+        DIRECTORIES.forEach(function (item) {
+          if (matchesQuickFilter(item, "non_ai")) counts.non_ai += 1;
+          if (matchesQuickFilter(item, "no_badge")) counts.no_badge += 1;
+          if (matchesQuickFilter(item, "dofollow")) counts.dofollow += 1;
+          if (matchesQuickFilter(item, "fast")) counts.fast += 1;
+          if (matchesQuickFilter(item, "dr70")) counts.dr70 += 1;
+          if (gcounts[item.group] !== undefined) gcounts[item.group] += 1;
+        });
+
+        Object.keys(counts).forEach(function (k) {
+          var el = els.quickFilters.querySelector('[data-count="' + k + '"]');
+          if (el) el.textContent = "(" + counts[k] + ")";
+        });
+
+        Object.keys(gcounts).forEach(function (k) {
+          var el = els.groupFilters.querySelector('[data-gcount="' + k + '"]');
+          if (el) el.textContent = "(" + gcounts[k] + ")";
+        });
+      }
+
+      function updatePillActiveStates() {
+        var qButtons = els.quickFilters.querySelectorAll(".pill");
+        qButtons.forEach(function (btn) {
+          var f = btn.getAttribute("data-filter");
+          if (f === "all") {
+            btn.classList.toggle("active", state.activeFilters.size === 0);
+          } else {
+            btn.classList.toggle("active", state.activeFilters.has(f));
+          }
+        });
+
+        var gButtons = els.groupFilters.querySelectorAll(".pill");
+        gButtons.forEach(function (btn) {
+          var g = btn.getAttribute("data-group");
+          btn.classList.toggle("active", g === state.activeGroup);
+        });
+
+        var isFiltered = state.activeFilters.size > 0 || state.activeGroup !== "ALL" || state.query.trim() !== "";
+        els.btnClearFilters.hidden = !isFiltered;
+      }
+
+      function updateProgressBar() {
+        var counts = { Todo: 0, Submitted: 0, Live: 0, Skipped: 0 };
+        DIRECTORIES.forEach(function (item) {
+          var st = getEntryProgress(item.id).status;
+          counts[st] = (counts[st] || 0) + 1;
+        });
+
+        var total = DIRECTORIES.length || 1;
+        var doneCount = counts.Submitted + counts.Live;
+        var pct = Math.round((doneCount / total) * 100);
+
+        els.countTodo.textContent = String(counts.Todo);
+        els.countSubmitted.textContent = String(counts.Submitted);
+        els.countLive.textContent = String(counts.Live);
+        els.countSkipped.textContent = String(counts.Skipped);
+        els.countPct.textContent = String(pct) + "%";
+
+        els.barLive.style.width = ((counts.Live / total) * 100).toFixed(2) + "%";
+        els.barSubmitted.style.width = ((counts.Submitted / total) * 100).toFixed(2) + "%";
+      }
+
+      function makeBadge(text, className) {
+        var span = document.createElement("span");
+        span.className = "badge" + (className ? " " + className : "");
+        span.textContent = text;
+        return span;
+      }
+
+      function renderRows() {
+        var filtered = getFilteredDirectories();
+        els.visibleCount.textContent =
+          "Showing " + String(filtered.length) + " of " + String(DIRECTORIES.length) + " directories";
+
+        while (els.tbody.firstChild) {
+          els.tbody.removeChild(els.tbody.firstChild);
+        }
+
+        if (filtered.length === 0) {
+          els.emptyState.hidden = false;
+          return;
+        }
+        els.emptyState.hidden = true;
+
+        var frag = document.createDocumentFragment();
+
+        filtered.forEach(function (item) {
+          var prog = getEntryProgress(item.id);
+          var tr = document.createElement("tr");
+          tr.setAttribute("data-id", String(item.id));
+
+          // Col 1: Number
+          var tdNum = document.createElement("td");
+          tdNum.className = "col-num";
+          var idSpan = document.createElement("span");
+          idSpan.className = "row-id";
+          idSpan.textContent = String(item.id).padStart(2, "0");
+          tdNum.appendChild(idSpan);
+          tr.appendChild(tdNum);
+
+          // Col 2: Directory name, links, group
+          var tdDir = document.createElement("td");
+          tdDir.className = "col-dir";
+
+          var nameEl = document.createElement("div");
+          nameEl.className = "dir-name";
+          nameEl.textContent = item.name;
+          tdDir.appendChild(nameEl);
+
+          var linksEl = document.createElement("div");
+          linksEl.className = "dir-links";
+
+          var validSubmit = safeHttpsUrl(item.submit_url);
+          if (validSubmit) {
+            var submitLink = document.createElement("a");
+            submitLink.href = validSubmit;
+            submitLink.target = "_blank";
+            submitLink.rel = "noopener noreferrer";
+            submitLink.textContent = "Submit";
+            linksEl.appendChild(submitLink);
+          }
+
+          var validHome = safeHttpsUrl(item.url);
+          if (validHome) {
+            var homeLink = document.createElement("a");
+            homeLink.href = validHome;
+            homeLink.target = "_blank";
+            homeLink.rel = "noopener noreferrer";
+            homeLink.className = "secondary-link";
+            homeLink.textContent = item.url.replace(/^https:\/\//, "");
+            linksEl.appendChild(homeLink);
+          }
+          tdDir.appendChild(linksEl);
+
+          var groupSpan = document.createElement("span");
+          groupSpan.className = "group-tag";
+          groupSpan.textContent = item.group;
+          tdDir.appendChild(groupSpan);
+          tr.appendChild(tdDir);
+
+          // Col 3: Ref DR
+          var tdDr = document.createElement("td");
+          tdDr.className = "col-dr";
+          var drVal = document.createElement("span");
+          drVal.className = "dr-value";
+          drVal.textContent = "DR " + String(item.ref_dr);
+          var drTier = document.createElement("span");
+          drTier.className = "dr-tier";
+          drTier.textContent = item.dr_tier;
+          tdDr.appendChild(drVal);
+          tdDr.appendChild(drTier);
+          tr.appendChild(tdDr);
+
+          // Col 4: Attributes
+          var tdAttr = document.createElement("td");
+          tdAttr.className = "col-attr";
+          var tags = document.createElement("div");
+          tags.className = "tag-list";
+
+          if (item.link_type === "dofollow") {
+            tags.appendChild(makeBadge("dofollow", "badge-dofollow"));
+          } else if (item.link_type === "mixed") {
+            tags.appendChild(makeBadge("mixed link", "badge-mixed"));
+          } else {
+            tags.appendChild(makeBadge("nofollow", ""));
+          }
+
+          if (item.review_speed === "fast") {
+            tags.appendChild(makeBadge("fast review", "badge-fast"));
+          } else {
+            tags.appendChild(makeBadge(item.review_speed + " review", ""));
+          }
+
+          if (item.accepts_non_ai) {
+            tags.appendChild(makeBadge("Non-AI OK", "badge-nonai"));
+          } else {
+            tags.appendChild(makeBadge("AI Focus", ""));
+          }
+
+          if (item.no_badge_required) {
+            tags.appendChild(makeBadge("No Badge", ""));
+          }
+
+          tdAttr.appendChild(tags);
+          tr.appendChild(tdAttr);
+
+          // Col 5: Submission Tip
+          var tdNotes = document.createElement("td");
+          tdNotes.className = "col-notes";
+          var tipP = document.createElement("p");
+          tipP.className = "guidance-text";
+          tipP.textContent = item.notes;
+          tdNotes.appendChild(tipP);
+          tr.appendChild(tdNotes);
+
+          // Col 6: Status & Local Note
+          var tdTrack = document.createElement("td");
+          tdTrack.className = "col-track";
+
+          var statusGroup = document.createElement("div");
+          statusGroup.className = "status-group";
+          statusGroup.setAttribute("role", "group");
+          statusGroup.setAttribute("aria-label", "Status for " + item.name);
+
+          STATUSES.forEach(function (st) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "status-btn" + (prog.status === st ? " active" : "");
+            btn.setAttribute("data-status", st);
+            btn.setAttribute("aria-pressed", prog.status === st ? "true" : "false");
+            btn.textContent = st;
+            btn.addEventListener("click", function () {
+              setEntryProgress(item.id, { status: st });
+              var siblings = statusGroup.querySelectorAll(".status-btn");
+              siblings.forEach(function (sbtn) {
+                var active = sbtn.getAttribute("data-status") === st;
+                sbtn.classList.toggle("active", active);
+                sbtn.setAttribute("aria-pressed", active ? "true" : "false");
+              });
+              showFeedback("Updated " + item.name + " -> " + st);
+            });
+            statusGroup.appendChild(btn);
+          });
+          tdTrack.appendChild(statusGroup);
+
+          var noteInput = document.createElement("input");
+          noteInput.type = "text";
+          noteInput.className = "note-input";
+          noteInput.placeholder = "Local note (saved offline)...";
+          noteInput.setAttribute("aria-label", "Local note for " + item.name);
+          noteInput.value = prog.note;
+          noteInput.addEventListener("input", function () {
+            setEntryProgress(item.id, { note: noteInput.value });
+          });
+          tdTrack.appendChild(noteInput);
+
+          tr.appendChild(tdTrack);
+          frag.appendChild(tr);
+        });
+
+        els.tbody.appendChild(frag);
+      }
+
+      function escapeCsvCell(value) {
+        var str = value === null || value === undefined ? "" : String(value);
+        // Protect spreadsheet apps from CSV formula injection
+        if (/^[=+\-@\t\r]/.test(str)) {
+          str = "'" + str;
+        }
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+
+      function exportProgressCsv() {
+        var headers = [
+          "id", "name", "url", "submit_url", "group", "ref_dr", "dr_tier",
+          "accepts_non_ai", "no_badge_required", "link_type", "review_speed",
+          "notes", "status", "my_note"
+        ];
+        var lines = [headers.map(escapeCsvCell).join(",")];
+
+        DIRECTORIES.forEach(function (item) {
+          var prog = getEntryProgress(item.id);
+          var row = [
+            item.id,
+            item.name,
+            item.url,
+            item.submit_url,
+            item.group,
+            item.ref_dr,
+            item.dr_tier,
+            item.accepts_non_ai ? "true" : "false",
+            item.no_badge_required ? "true" : "false",
+            item.link_type,
+            item.review_speed,
+            item.notes,
+            prog.status,
+            prog.note
+          ];
+          lines.push(row.map(escapeCsvCell).join(","));
+        });
+
+        var csvContent = "\uFEFF" + lines.join("\r\n") + "\r\n";
+        var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "clean-directory-progress.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        showFeedback("Exported all " + String(DIRECTORIES.length) + " rows to clean-directory-progress.csv");
+      }
+
+      function handleResetClick() {
+        if (!state.resetConfirming) {
+          state.resetConfirming = true;
+          els.btnReset.textContent = "Confirm Reset?";
+          els.btnReset.classList.add("confirming");
+          showFeedback("Click Confirm Reset? again within 4 seconds to clear all local statuses and notes.");
+          state.resetConfirmTimer = window.setTimeout(function () {
+            state.resetConfirming = false;
+            els.btnReset.textContent = "Reset Progress";
+            els.btnReset.classList.remove("confirming");
+          }, 4000);
+          return;
+        }
+
+        if (state.resetConfirmTimer) {
+          window.clearTimeout(state.resetConfirmTimer);
+          state.resetConfirmTimer = null;
+        }
+        state.resetConfirming = false;
+        els.btnReset.textContent = "Reset Progress";
+        els.btnReset.classList.remove("confirming");
+        state.progress = {};
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+          // ignore sandboxed storage error
+        }
+        updateProgressBar();
+        renderRows();
+        showFeedback("All local submission progress and notes have been reset.");
+      }
+
+      function bindEvents() {
+        els.quickFilters.addEventListener("click", function (ev) {
+          var btn = ev.target.closest(".pill");
+          if (!btn) return;
+          var key = btn.getAttribute("data-filter");
+          if (key === "all") {
+            state.activeFilters.clear();
+          } else if (state.activeFilters.has(key)) {
+            state.activeFilters.delete(key);
+          } else {
+            state.activeFilters.add(key);
+          }
+          updatePillActiveStates();
+          renderRows();
+        });
+
+        els.groupFilters.addEventListener("click", function (ev) {
+          var btn = ev.target.closest(".pill");
+          if (!btn) return;
+          var grp = btn.getAttribute("data-group");
+          state.activeGroup = grp || "ALL";
+          updatePillActiveStates();
+          renderRows();
+        });
+
+        els.searchInput.addEventListener("input", function () {
+          state.query = els.searchInput.value;
+          updatePillActiveStates();
+          renderRows();
+        });
+
+        els.btnClearFilters.addEventListener("click", function () {
+          state.activeFilters.clear();
+          state.activeGroup = "ALL";
+          state.query = "";
+          els.searchInput.value = "";
+          updatePillActiveStates();
+          renderRows();
+          showFeedback("Cleared all active filters.");
+        });
+
+        els.btnExport.addEventListener("click", exportProgressCsv);
+        els.btnReset.addEventListener("click", handleResetClick);
+      }
+
+      function init() {
+        state.progress = loadProgress();
+        updateFilterCounts();
+        updatePillActiveStates();
+        updateProgressBar();
+        renderRows();
+        bindEvents();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
