@@ -472,30 +472,40 @@ def build_summary(results: list[dict[str, Any]]) -> dict[str, int]:
     return counts
 
 
+def md_escape(value: Any) -> str:
+    """Escape pipes and newlines so any value renders cleanly inside a Markdown table cell."""
+    if value is None:
+        return ""
+    text = str(value)
+    text = text.replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+    text = text.replace("|", "\\|")
+    return text.strip()
+
+
 def render_markdown_report(report: dict[str, Any]) -> str:
     """Render a clean Markdown report with summary, flagged entries, and full table."""
     s = report["summary"]
     lines = [
         "# Directory Liveness & Poison-Hijack Audit Report",
         "",
-        f"- **Generated (UTC)**: `{report['generated_at']}`",
-        f"- **Input**: `{report['input']}`",
-        f"- **Total Checked**: `{s['total']}`",
+        f"- **Generated (UTC)**: `{md_escape(report.get('generated_at'))}`",
+        f"- **Input**: `{md_escape(report.get('input'))}`",
+        f"- **Total Checked**: `{md_escape(s.get('total', 0))}`",
         "",
         "## Summary",
         "",
         "| Status | Count |",
         "| --- | ---: |",
-        f"| `alive` | {s.get('alive', 0)} |",
-        f"| `cf_challenge` | {s.get('cf_challenge', 0)} |",
-        f"| `suspicious_redirect` | {s.get('suspicious_redirect', 0)} |",
-        f"| `archived_repo` | {s.get('archived_repo', 0)} |",
-        f"| `dead` | {s.get('dead', 0)} |",
-        f"| `HIGH_RISK_POISON` | {s.get('HIGH_RISK_POISON', 0)} |",
+        f"| `alive` | {md_escape(s.get('alive', 0))} |",
+        f"| `cf_challenge` | {md_escape(s.get('cf_challenge', 0))} |",
+        f"| `suspicious_redirect` | {md_escape(s.get('suspicious_redirect', 0))} |",
+        f"| `archived_repo` | {md_escape(s.get('archived_repo', 0))} |",
+        f"| `dead` | {md_escape(s.get('dead', 0))} |",
+        f"| `HIGH_RISK_POISON` | {md_escape(s.get('HIGH_RISK_POISON', 0))} |",
         "",
     ]
 
-    flagged = [r for r in report["results"] if r["status"] != "alive"]
+    flagged = [r for r in report["results"] if r.get("status") != "alive"]
     if flagged:
         lines.extend([
             "## Flagged & Non-Alive Entries",
@@ -506,17 +516,20 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         for r in flagged:
             details_parts = []
             if r.get("poison_reasons"):
-                details_parts.append("poison=" + ",".join(r["poison_reasons"]))
+                details_parts.append("poison=" + ",".join(str(x) for x in r["poison_reasons"]))
             if r.get("cross_domain_redirect"):
-                details_parts.append(f"redirect->{r['final_url']}")
+                details_parts.append(f"redirect->{r.get('final_url', '')}")
             if r.get("warning"):
                 details_parts.append(f"warning={r['warning']}")
             if r.get("error"):
-                details_parts.append(r["error"])
-            details = "; ".join(details_parts).replace("|", "\\|")
-            name = (r.get("name") or "-").replace("|", "\\|")
+                details_parts.append(str(r["error"]))
+            name_cell = md_escape(r.get("name")) or "-"
+            url_cell = md_escape(r.get("url")) or "-"
+            status_cell = md_escape(r.get("status")).replace("`", "") or "-"
+            http_cell = md_escape(r.get("http_status")) or "-"
+            details_cell = md_escape("; ".join(details_parts)) or "-"
             lines.append(
-                f"| {name} | {r['url']} | `{r['status']}` | {r.get('http_status') or '-'} | {details or '-'} |"
+                f"| {name_cell} | {url_cell} | `{status_cell}` | {http_cell} | {details_cell} |"
             )
         lines.append("")
 
@@ -527,10 +540,16 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         "| ---: | --- | --- | --- | ---: | --- | ---: |",
     ])
     for r in report["results"]:
-        name = (r.get("name") or "-").replace("|", "\\|")
+        id_cell = md_escape(r.get("id")) or "-"
+        name_cell = md_escape(r.get("name")) or "-"
+        url_cell = md_escape(r.get("url")) or "-"
+        status_cell = md_escape(r.get("status")).replace("`", "") or "-"
+        http_cell = md_escape(r.get("http_status")) or "-"
+        cross_cell = md_escape("yes" if r.get("cross_domain_redirect") else "no")
+        elapsed_cell = md_escape(r.get("elapsed_ms")) or "-"
         lines.append(
-            f"| {r.get('id') or '-'} | {name} | {r['url']} | `{r['status']}` | "
-            f"{r.get('http_status') or '-'} | {'yes' if r['cross_domain_redirect'] else 'no'} | {r['elapsed_ms']} |"
+            f"| {id_cell} | {name_cell} | {url_cell} | `{status_cell}` | "
+            f"{http_cell} | {cross_cell} | {elapsed_cell} |"
         )
     lines.append("")
     return "\n".join(lines)
