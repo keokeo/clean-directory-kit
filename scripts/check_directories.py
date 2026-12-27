@@ -16,13 +16,16 @@ import csv
 import datetime
 import html
 import http.client
+import io
 import ipaddress
 import json
+import math
 import os
 import pathlib
 import re
 import socket
 import ssl
+import stat
 import sys
 import time
 import urllib.error
@@ -403,55 +406,76 @@ def audit_single_entry(
     return base_result
 
 
+MAX_INPUT_BYTES = 2 * 1024 * 1024
+MAX_ENTRIES = 5000
+
+
 def load_input_entries(path: pathlib.Path) -> list[dict[str, Any]]:
-    """Load directory entries from .csv, .json, or .txt."""
+    """Validate a bounded regular file before scheduling any network requests."""
+    info = path.stat()
+    if not stat.S_ISREG(info.st_mode):
+        raise OSError("expected a regular input file")
+    if info.st_size > MAX_INPUT_BYTES:
+        raise ValueError("input exceeds 2 MiB")
+    with path.open("rb") as source:
+        data = source.read(MAX_INPUT_BYTES + 1)
+    if len(data) > MAX_INPUT_BYTES:
+        raise ValueError("input exceeds 2 MiB")
+    text = data.decode("utf-8-sig")
+    if "\x00" in text:
+        raise ValueError("NUL byte in input")
+
     suffix = path.suffix.lower()
-    entries: list[dict[str, Any]] = []
-
     if suffix == ".csv":
-        with path.open("r", encoding="utf-8-sig", newline="") as f:
-            reader = csv.DictReader(f)
-            for idx, row in enumerate(reader, 1):
-                url = (row.get("url") or "").strip()
-                if not url:
-                    continue
-                entries.append({
-                    "id": row.get("id") or idx,
-                    "name": (row.get("name") or "").strip(),
-                    "url": url,
-                    "submit_url": (row.get("submit_url") or "").strip(),
-                })
+        rows = csv.DictReader(io.StringIO(text, newline=""), strict=True)
+        if not rows.fieldnames or "url" not in rows.fieldnames:
+            raise ValueError("CSV requires a url column")
     elif suffix == ".json":
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(payload, dict) and isinstance(payload.get("items"), list):
-            payload = payload["items"]
-        if not isinstance(payload, list):
-            raise ValueError("JSON input must be a list of URL strings or objects with a 'url' field.")
-        for idx, item in enumerate(payload, 1):
-            if isinstance(item, str):
-                url = item.strip()
-                if url:
-                    entries.append({"id": idx, "name": "", "url": url, "submit_url": ""})
-            elif isinstance(item, dict):
-                url = str(item.get("url") or "").strip()
-                if url:
-                    entries.append({
-                        "id": item.get("id", idx),
-                        "name": str(item.get("name") or "").strip(),
-                        "url": url,
-                        "submit_url": str(item.get("submit_url") or "").strip(),
-                    })
+        try:
+            rows = json.loads(text)
+        except RecursionError as exc:
+            raise ValueError("JSON nesting too deep") from exc
+        if isinstance(rows, dict):
+            rows = rows.get("items")
+        if not isinstance(rows, list):
+            raise ValueError("expected a JSON list or an items list")
     elif suffix == ".txt":
-        idx = 0
-        for raw_line in path.read_text(encoding="utf-8").splitlines():
-            line = raw_line.strip()
-            if not line or line.startswith("#"):
-                continue
-            idx += 1
-            entries.append({"id": idx, "name": "", "url": line, "submit_url": ""})
+        rows = (line for line in text.splitlines() if line.strip() and not line.lstrip().startswith("#"))
     else:
-        raise ValueError(f"Unsupported input format '{suffix}'. Use .csv, .json, or .txt.")
+        raise ValueError("unsupported input format, use .csv, .json, or .txt")
 
+    entries = []
+    for idx, row in enumerate(rows, 1):
+        if idx > MAX_ENTRIES:
+            raise ValueError(f"input exceeds {MAX_ENTRIES} entries")
+        if isinstance(row, str):
+            row = {"url": row}
+        if not isinstance(row, dict) or None in row:
+            raise ValueError(f"invalid entry {idx}")
+        url = row.get("url")
+        if not isinstance(url, str) or not url.strip():
+            raise ValueError(f"missing URL at entry {idx}")
+        url = url.strip()
+        parsed = urllib.parse.urlsplit(url)
+        if (parsed.scheme not in ("http", "https") or not parsed.hostname
+                or parsed.port == 0 or any(c.isspace() or ord(c) < 32 for c in url)):
+            raise ValueError(f"invalid HTTP(S) URL at entry {idx}")
+        entry = {
+            "id": row.get("id", idx) if suffix == ".json" else row.get("id") or idx,
+            "name": str(row.get("name") or "").strip(),
+            "url": url,
+            "submit_url": str(row.get("submit_url") or "").strip(),
+        }
+        if not isinstance(entry["id"], (str, int)):
+            raise ValueError(f"invalid ID at entry {idx}")
+        for value in entry.values():
+            if isinstance(value, str):
+                value.encode("utf-8")
+                if "\x00" in value:
+                    raise ValueError(f"NUL at entry {idx}")
+        entries.append(entry)
+    if not entries:
+        raise ValueError("no URLs found")
     return entries
 
 
@@ -557,8 +581,10 @@ def render_markdown_report(report: dict[str, Any]) -> str:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
+        allow_abbrev=False,
         description="Zero-dependency batch directory liveness, Cloudflare challenge, and poison-hijack auditor."
     )
+    parser.add_argument("--version", action="version", version="%(prog)s 1.0")
     parser.add_argument(
         "-i", "--input",
         required=True,
@@ -594,23 +620,46 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--markdown",
         help="Write clean Markdown audit report to this path.",
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if not 1 <= args.workers <= 64:
+        parser.error("--workers must be between 1 and 64")
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
+        parser.error("--timeout must be finite and positive")
+    return args
+
+
+def file_path(value: str) -> pathlib.Path:
+    if not value or value.endswith(("/", "\\")):
+        raise OSError("expected a file path without a trailing separator")
+    return pathlib.Path(value.replace("\\", "/"))
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    input_path = pathlib.Path(args.input)
-    if not input_path.is_file():
-        print(f"Error: input file not found: {input_path}", file=sys.stderr)
-        return 2
-
     try:
+        input_path = file_path(args.input)
         entries = load_input_entries(input_path)
-    except Exception as exc:  # noqa: BLE001
-        print(f"Error reading input file: {exc}", file=sys.stderr)
+        out_path = file_path(args.out) if args.out is not None else None
+        md_path = file_path(args.markdown) if args.markdown is not None else None
+        paths = [input_path]
+        for target in (out_path, md_path):
+            if target is None:
+                continue
+            if target.is_symlink() or (target.exists() and not target.is_file()):
+                raise OSError("expected a regular output file")
+            if any(target.resolve() == other.resolve() or
+                   (target.exists() and other.exists() and target.samefile(other))
+                   for other in paths):
+                raise OSError("input and report paths must be distinct")
+            paths.append(target)
+    except (OSError, RuntimeError) as exc:
+        print(f"File error: {exc}", file=sys.stderr)
         return 2
+    except (ValueError, csv.Error) as exc:
+        print(f"Invalid input: {exc}", file=sys.stderr)
+        return 1
 
-    workers = max(1, min(args.workers, 64))
+    workers = args.workers
     results: list[dict[str, Any]] = [None] * len(entries)  # type: ignore[list-item]
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
@@ -656,15 +705,16 @@ def main(argv: list[str] | None = None) -> int:
         "results": results,
     }
 
-    if args.out:
-        out_path = pathlib.Path(args.out)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-    if args.markdown:
-        md_path = pathlib.Path(args.markdown)
-        md_path.parent.mkdir(parents=True, exist_ok=True)
-        md_path.write_text(render_markdown_report(report), encoding="utf-8")
+    try:
+        if out_path:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if md_path:
+            md_path.parent.mkdir(parents=True, exist_ok=True)
+            md_path.write_text(render_markdown_report(report), encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        print(f"Report error: {exc}", file=sys.stderr)
+        return 2
 
     print(
         f"Audited {summary['total']} URLs -> "
@@ -673,7 +723,7 @@ def main(argv: list[str] | None = None) -> int:
         f"archived_repo={summary['archived_repo']}, "
         f"dead={summary['dead']}, HIGH_RISK_POISON={summary['HIGH_RISK_POISON']}"
     )
-    return 0
+    return int(bool(summary["dead"] or summary["HIGH_RISK_POISON"]))
 
 
 if __name__ == "__main__":
