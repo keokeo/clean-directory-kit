@@ -201,6 +201,20 @@ def parse_github_repo(url: str) -> tuple[str, str] | None:
     return owner, repo
 
 
+def validate_github_api_base(base: str, authenticated: bool) -> None:
+    try:
+        parsed = urllib.parse.urlsplit(base)
+        host = parsed.hostname
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError("invalid API host or port") from exc
+    if (parsed.scheme not in ("http", "https") or not host or port == 0
+            or parsed.username is not None or any(c.isspace() for c in base)):
+        raise ValueError("expected an HTTP(S) URL with a hostname and no user credentials")
+    if authenticated and parsed.scheme == "http" and host not in ("127.0.0.1", "localhost", "::1"):
+        raise ValueError("GITHUB_TOKEN requires HTTPS except on loopback hosts")
+
+
 def check_github_activity(
     owner: str,
     repo: str,
@@ -214,11 +228,13 @@ def check_github_activity(
         "Accept": "application/vnd.github+json",
     }
     token = os.environ.get("GITHUB_TOKEN", "").strip()
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
+    validate_github_api_base(base, bool(token))
 
     def _get_json(endpoint: str) -> tuple[int, Any]:
         req = urllib.request.Request(endpoint, headers=headers, method="GET")
+        if token:
+            # Redirect targets must never inherit the bearer token.
+            req.add_unredirected_header("Authorization", f"Bearer {token}")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 body = resp.read(MAX_BODY_BYTES)
@@ -621,6 +637,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Write clean Markdown audit report to this path.",
     )
     args = parser.parse_args(argv)
+    try:
+        validate_github_api_base(args.github_api_base, bool(os.environ.get("GITHUB_TOKEN", "").strip()))
+    except ValueError as exc:
+        parser.error(f"--github-api-base: {exc}")
     if not 1 <= args.workers <= 64:
         parser.error("--workers must be between 1 and 64")
     if not math.isfinite(args.timeout) or args.timeout <= 0:

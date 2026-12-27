@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 
 from scripts import check_directories as audit
 
@@ -16,6 +17,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
+        if self.path.startswith("/repos/"):
+            self.server.auth.append(self.headers.get("Authorization"))
+            self.send_response(302)
+            self.send_header("Location", "/commits" if "/commits?" in self.path else "/repo")
+            self.end_headers()
+            return
+        if self.path in ("/repo", "/commits"):
+            self.server.auth.append(self.headers.get("Authorization"))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"[]" if self.path == "/commits" else b"{}")
+            return
         self.send_response(404 if self.path == "/missing" else 200)
         self.end_headers()
         self.wfile.write(b"<title>Example</title>")
@@ -33,6 +46,7 @@ class CliTests(unittest.TestCase):
         thread.start()
         cls.addClassCleanup(thread.join)
         cls.addClassCleanup(server.shutdown)
+        cls.server = server
         cls.url = f"http://127.0.0.1:{server.server_port}"
 
     def setUp(self):
@@ -124,6 +138,27 @@ class CliTests(unittest.TestCase):
         for name in ("loop", "a/urls.txt", "broken/list.txt", "broken.txt"):
             self.cli(2, "-i", name)
         self.cli(0, "-i", "loop/urls.txt")
+
+    def test_invalid_api_base(self):
+        for base in ("file:///etc/passwd", "ftp://example.com", "custom://example.com",
+                     "https:///missing", "http://", "http://[", "https://example.com:bad"):
+            with self.subTest(base=base):
+                self.cli(2, "-i", "urls.txt", "--github-api-base", base)
+
+    @patch.dict(os.environ, GITHUB_TOKEN="mock-token", NO_PROXY="*", no_proxy="*")
+    def test_api_token_transport(self):
+        base = "http://example.com"
+        self.cli(2, "-i", "urls.txt", "--github-api-base", base, "--check-github-activity")
+        with self.assertRaisesRegex(ValueError, "requires HTTPS"):
+            audit.check_github_activity("owner", "repo", 2, base)
+        for accepted in ("http://localhost", "http://[::1]", "https://example.com"):
+            audit.validate_github_api_base(accepted, True)
+        audit.validate_github_api_base(base, False)
+        self.cli(0, "-i", "urls.txt", "--github-api-base", self.url)
+        self.server.auth = []
+        result = audit.check_github_activity("owner", "repo", 2, self.url)
+        self.assertEqual(result["github_status"], "ok")
+        self.assertEqual(self.server.auth, ["Bearer mock-token", None] * 2)
 
     def test_usage_errors(self):
         for args in ([], ["--root", "."], ["-i", "missing.txt"], ["-i", "urls.txt", "--bad"],

@@ -42,7 +42,7 @@ python3 scripts/check_directories.py --input data/tier-s-clean-54.csv --workers 
 - `-h`, `--help` and `--version` print information and exit.
 - `-i`, `--input` requires one UTF-8 CSV (with a `url` column), JSON (array or `items` array of strings or objects with `url`), or TXT file (one URL per line, ignoring blank lines and # comments). Use HTTP(S) URLs. The limits are 2 MiB and 5,000 entries per file.
 - `--workers` accepts 1–64 threads (default 8). `--timeout` sets a positive per-request timeout in seconds (default 10).
-- `--check-github-activity` enables repository checks. `--github-api-base` sets the GitHub API endpoint (default https://api.github.com).
+- `--check-github-activity` enables repository checks. `--github-api-base` sets the GitHub API endpoint (default https://api.github.com). Use HTTP or HTTPS with a hostname. With `GITHUB_TOKEN` set, HTTPS is required except for `localhost`, `127.0.0.1` and `::1`. Redirects do not forward the token.
 - `--out` writes JSON and `--markdown` writes Markdown. Use separate files. Both slash styles work as path separators. Directory arguments and trailing separators are rejected. The CLI never walks directories.
 
 Exit code 0 indicates success, 1 indicates invalid content or a dead or high-risk URL, and 2 indicates usage or file errors. Audit findings still produce reports. Run the offline tests with `python3 -m unittest discover`.
