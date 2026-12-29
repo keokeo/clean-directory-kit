@@ -8,7 +8,7 @@
 
 ## Audit Funnel
 
-Before launching a new web product, indie developers often waste days submitting to stale spreadsheet lists full of dead links, expired domains hijacked by online casinos, and coercive badge traps. This repository distills a real-world audit of **1,124** global SaaS, startup, developer, and AI directories down to **54** verified-live, free, no-mandatory-badge core targets:
+Before launching a new web product, indie developers often waste days submitting to stale spreadsheet lists full of dead links, expired domains hijacked by online casinos, and coercive badge traps. This repository distills a real-world audit of **1,124** global SaaS, startup, developer, and AI directories down to **54** verified-live, free, no-mandatory-badge core targets. A separate December 2026 batch adds **37** re-verified directories, for **91** in total:
 
 | Stage | Count | Share | What Happened |
 | --- | ---: | ---: | --- |
@@ -16,6 +16,7 @@ Before launching a new web product, indie developers often waste days submitting
 | **2. Blacklisted & Purged** | `333` | `29.6%` | Dead endpoints, spam scrapers, clones, and **22 High-Risk Poison domains** |
 | **3. Alive Pool** | `791` | `70.4%` | Exposed **75.1% free-queue ghosting** (`214/285` unreviewed; `5/36` Awesome PRs merged) and **70 badge traps** |
 | **4. Tier-S Free & No-Badge Core** | `54` | `4.8%` | Curated clean baseline split across Group A (SaaS entities), Group B (Indie & GitHub), and Group C (AI directories) |
+| **5. Re-verified Additions** | `+37` | — | Screened from a separate upstream list, outside the 1,124 audit; see [Dataset Sources](#dataset-sources) |
 
 ---
 
@@ -29,10 +30,10 @@ cd clean-directory-kit
 open index.html
 
 # 2. Run zero-dependency batch liveness & poison-hijack audit
-python3 scripts/check_directories.py --input data/tier-s-clean-54.csv --workers 8 --timeout 10 --out report.json --markdown report.md
+python3 scripts/check_directories.py --input data/tier-s-clean.csv --workers 8 --timeout 10 --out report.json --markdown report.md
 
 # 3. (Optional) Also verify GitHub repository archive status & 90-day commit activity
-python3 scripts/check_directories.py --input data/tier-s-clean-54.csv --workers 8 --timeout 10 --check-github-activity --out report.json --markdown report.md
+python3 scripts/check_directories.py --input data/tier-s-clean.csv --workers 8 --timeout 10 --check-github-activity --out report.json --markdown report.md
 ```
 
 > On Linux use `xdg-open index.html`; on Windows use `start index.html`. [`index.html`](./index.html) enforces a strict offline Content Security Policy (`connect-src 'none'`), makes zero external requests, persists your submission status and notes in `localStorage`, and exports formula-safe CSV files.
@@ -55,8 +56,8 @@ Exit code `0` indicates success, `1` indicates invalid content or a dead or high
 clean-directory-kit/
 ├── index.html                                # Single-file 100% offline filter & progress tracker (<250 KB)
 ├── data/
-│   ├── tier-s-clean-54.json                  # 54 curated free, no-badge directories (JSON)
-│   └── tier-s-clean-54.csv                   # Identical 54-row dataset (RFC-4180 CSV)
+│   ├── tier-s-clean.json                     # 91 curated free, no-badge directories (JSON)
+│   └── tier-s-clean.csv                      # Identical 91-row dataset (RFC-4180 CSV)
 ├── scripts/
 │   └── check_directories.py                  # Zero-dependency Python 3 liveness, CF & poison auditor
 ├── skills/
@@ -76,22 +77,27 @@ clean-directory-kit/
 
 ## Dataset Schema
 
-Both [`data/tier-s-clean-54.json`](./data/tier-s-clean-54.json) and [`data/tier-s-clean-54.csv`](./data/tier-s-clean-54.csv) share an identical 12-column schema across 54 verified entries:
+Both [`data/tier-s-clean.json`](./data/tier-s-clean.json) and [`data/tier-s-clean.csv`](./data/tier-s-clean.csv) share an identical 12-column schema across 91 verified entries (25 in Group A, 33 in Group B, 33 in Group C; 58 accept non-AI products and 33 are AI-only):
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `id` | integer (`1`–`54`) | Stable row identifier |
+| `id` | integer (`1`–`91`) | Stable row identifier; new entries are appended so saved progress keeps its mapping |
 | `name` | string | Official directory or platform name |
 | `url` | string (`https://...`) | Unique homepage or repository URL |
 | `submit_url` | string (`https://...`) | Direct submission, vendor onboarding, or `CONTRIBUTING.md` URL |
 | `group` | enum | `"Group A"` (General SaaS & brand entities), `"Group B"` (Indie launchpads & active GitHub lists), or `"Group C"` (Free, no-badge AI directories) |
-| `ref_dr` | integer (`0`–`100`) | Public reference Domain Rating snapshot |
-| `dr_tier` | enum | `"DR 90+"`, `"DR 80-89"`, `"DR 70-79"`, `"DR 50-69"`, or `"DR <50"` |
+| `ref_dr` | integer (`0`–`100`) or null | Public reference Domain Rating snapshot; null in JSON and empty in CSV when not measured (`55`–`91`) |
+| `dr_tier` | enum | `"DR 90+"`, `"DR 80-89"`, `"DR 70-79"`, `"DR 50-69"`, `"DR <50"`, or `"unknown"` |
 | `accepts_non_ai` | boolean | `true` for Group A & B (non-AI tools welcome); `false` for Group C (AI-focused) |
-| `no_badge_required` | boolean | `true` for all 54 entries in this clean Tier-S pool |
-| `link_type` | enum | `"dofollow"`, `"nofollow"`, or `"mixed"` |
-| `review_speed` | enum | `"fast"`, `"medium"`, or `"slow"` |
+| `no_badge_required` | boolean | `true` for all 91 entries in this clean Tier-S pool |
+| `link_type` | enum | `"dofollow"`, `"nofollow"`, `"mixed"`, or `"unknown"`. For `55`–`91` this is the `rel` observed on sampled public listings, not a platform guarantee |
+| `review_speed` | enum | `"fast"`, `"medium"`, `"slow"`, or `"unknown"`. For `55`–`91`: up to 3 days, up to 7 days, longer, or no stated time |
 | `notes` | string | Generic, practical white-hat submission tip |
+
+### Dataset Sources
+
+- **`1`–`54`:** the original audit of 1,124 directories.
+- **`55`–`91`:** candidates came from the verified platform list in [bluescorpio/seo-backlinks](https://github.com/bluescorpio/seo-backlinks). Thanks to its maintainers. Each was then checked independently in December 2026: `check_directories.py` returned `alive` with no poison signatures for both the homepage and the submission page, and the submission page was read, and linked pricing, FAQ, and policy pages scanned, to confirm a stated free path with no mandatory badge or reciprocal link. No upstream DR or dofollow claims were copied. No forms were submitted during this check, so acceptance and review times remain as stated by each site.
 
 ---
 

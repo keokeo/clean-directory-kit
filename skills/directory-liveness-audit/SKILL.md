@@ -15,11 +15,11 @@ Use this skill whenever an indie developer, SEO practitioner, or coding agent (C
 ## Step-by-Step Workflow
 
 1. **Prepare or point to your directory list** (`.csv` with a `url` column, `.json` array of strings or objects with `url`, or `.txt` with one URL per line).
-   - Built-in verified baseline dataset: `data/tier-s-clean-54.csv` or `data/tier-s-clean-54.json`.
+   - Built-in verified baseline dataset (91 entries): `data/tier-s-clean.csv` or `data/tier-s-clean.json`.
 2. **Run the zero-dependency batch auditor**:
    ```bash
    python3 scripts/check_directories.py \
-     --input data/tier-s-clean-54.csv \
+     --input data/tier-s-clean.csv \
      --workers 8 \
      --timeout 10 \
      --out report.json \
@@ -28,7 +28,7 @@ Use this skill whenever an indie developer, SEO practitioner, or coding agent (C
 3. **Optional — verify GitHub list maintenance & archive status**:
    ```bash
    python3 scripts/check_directories.py \
-     --input data/tier-s-clean-54.csv \
+     --input data/tier-s-clean.csv \
      --workers 8 \
      --timeout 10 \
      --check-github-activity \

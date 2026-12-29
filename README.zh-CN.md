@@ -8,7 +8,7 @@
 
 ## 1,124 目录实测漏斗
 
-在上线一款新 Web 产品前，独立开发者常常会花上好几天，对着过时的电子表格逐个提交目录——结果满是死链、被在线博彩劫持的过期域名，以及强迫挂链的徽章陷阱。本仓库将对全球 **1,124** 个 SaaS、创业、开发者及 AI 目录的实测审计结果，提炼为 **54** 个确认存活、免费且无强制徽章要求的核心目标：
+在上线一款新 Web 产品前，独立开发者常常会花上好几天，对着过时的电子表格逐个提交目录——结果满是死链、被在线博彩劫持的过期域名，以及强迫挂链的徽章陷阱。本仓库将对全球 **1,124** 个 SaaS、创业、开发者及 AI 目录的实测审计结果，提炼为 **54** 个确认存活、免费且无强制徽章要求的核心目标。2026 年 12 月另行补充 **37** 个经独立复核的目录，合计 **91** 个：
 
 | 阶段 | 数量 | 占比 | 实测结果 |
 | --- | ---: | ---: | --- |
@@ -16,6 +16,7 @@
 | **2. 列入黑名单并清除** | `333` | `29.6%` | 死链端点、垃圾采集站、镜像克隆站，以及 **22 个高危毒站域名** |
 | **3. 存活候选池** | `791` | `70.4%` | 暴露 **75.1% 免费队列失联率**（`214/285` 未审核；Awesome PR 仅合并 `5/36`）以及 **70 个徽章陷阱** |
 | **4. Tier-S 免费无徽章核心池** | `54` | `4.8%` | 精选纯净基线，划分为 Group A（SaaS 品牌实体）、Group B（独立开发与 GitHub 榜单）与 Group C（AI 目录） |
+| **5. 独立复核增补** | `+37` | — | 筛选自另一份上游清单，不计入 1,124 审计漏斗，详见[数据来源](#数据来源) |
 
 ---
 
@@ -29,10 +30,10 @@ cd clean-directory-kit
 open index.html
 
 # 2. 运行零依赖的批量存活与毒站劫持巡检
-python3 scripts/check_directories.py --input data/tier-s-clean-54.csv --workers 8 --timeout 10 --out report.json --markdown report.md
+python3 scripts/check_directories.py --input data/tier-s-clean.csv --workers 8 --timeout 10 --out report.json --markdown report.md
 
 # 3. （可选）同时验证 GitHub 仓库归档状态及近 90 天提交活跃度
-python3 scripts/check_directories.py --input data/tier-s-clean-54.csv --workers 8 --timeout 10 --check-github-activity --out report.json --markdown report.md
+python3 scripts/check_directories.py --input data/tier-s-clean.csv --workers 8 --timeout 10 --check-github-activity --out report.json --markdown report.md
 ```
 
 > 在 Linux 上请使用 `xdg-open index.html`，在 Windows 上请使用 `start index.html`。[`index.html`](./index.html) 强制启用了严格的离线内容安全策略（`connect-src 'none'`），零外部请求，使用 `localStorage` 本地持久化你的投递状态与备注，并支持导出防公式注入的安全 CSV 文件。
@@ -55,8 +56,8 @@ python3 scripts/check_directories.py --input data/tier-s-clean-54.csv --workers 
 clean-directory-kit/
 ├── index.html                                # 单文件 100% 离线筛选与投递进度追踪器（<250 KB）
 ├── data/
-│   ├── tier-s-clean-54.json                  # 54 个精选免费、无徽章目录（JSON 格式）
-│   └── tier-s-clean-54.csv                   # 完全一致的 54 行数据集（RFC-4180 CSV 格式）
+│   ├── tier-s-clean.json                     # 91 个精选免费、无徽章目录（JSON 格式）
+│   └── tier-s-clean.csv                      # 完全一致的 91 行数据集（RFC-4180 CSV 格式）
 ├── scripts/
 │   └── check_directories.py                  # 零依赖 Python 3 存活、Cloudflare 防护与毒站巡检脚本
 ├── skills/
@@ -76,22 +77,27 @@ clean-directory-kit/
 
 ## 数据字段说明
 
-[`data/tier-s-clean-54.json`](./data/tier-s-clean-54.json) 与 [`data/tier-s-clean-54.csv`](./data/tier-s-clean-54.csv) 共享完全一致的 12 字段结构，涵盖 54 条实测记录：
+[`data/tier-s-clean.json`](./data/tier-s-clean.json) 与 [`data/tier-s-clean.csv`](./data/tier-s-clean.csv) 共享完全一致的 12 字段结构，涵盖 91 条实测记录（Group A 25 条、Group B 33 条、Group C 33 条；58 条接受非 AI 产品，33 条仅收 AI 产品）：
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `id` | 整数（`1`–`54`） | 稳定的行级唯一编号 |
+| `id` | 整数（`1`–`91`） | 稳定的行级唯一编号；新条目只追加在末尾，已保存的投递进度不会错位 |
 | `name` | 字符串 | 官方目录或平台名称 |
 | `url` | 字符串（`https://...`） | 唯一主页或仓库 URL |
 | `submit_url` | 字符串（`https://...`） | 直接提交页、商家入驻页或 `CONTRIBUTING.md` 链接 |
 | `group` | 枚举 | `"Group A"`（通用 SaaS 与品牌实体）、`"Group B"`（独立产品发布平台与活跃 GitHub 榜单）或 `"Group C"`（免费、无徽章 AI 目录） |
-| `ref_dr` | 整数（`0`–`100`） | 公开参考 Domain Rating（DR）快照 |
-| `dr_tier` | 枚举 | `"DR 90+"`、`"DR 80-89"`、`"DR 70-79"`、`"DR 50-69"` 或 `"DR <50"` |
+| `ref_dr` | 整数（`0`–`100`）或空 | 公开参考 Domain Rating（DR）快照；未测量时 JSON 为 null、CSV 留空（`55`–`91`） |
+| `dr_tier` | 枚举 | `"DR 90+"`、`"DR 80-89"`、`"DR 70-79"`、`"DR 50-69"`、`"DR <50"` 或 `"unknown"` |
 | `accepts_non_ai` | 布尔值 | Group A 与 Group B 为 `true`（欢迎非 AI 工具）；Group C 为 `false`（聚焦 AI 产品） |
-| `no_badge_required` | 布尔值 | 本 Tier-S 纯净池全部 54 条记录均为 `true` |
-| `link_type` | 枚举 | `"dofollow"`、`"nofollow"` 或 `"mixed"` |
-| `review_speed` | 枚举 | `"fast"`、`"medium"` 或 `"slow"` |
+| `no_badge_required` | 布尔值 | 本 Tier-S 纯净池全部 91 条记录均为 `true` |
+| `link_type` | 枚举 | `"dofollow"`、`"nofollow"`、`"mixed"` 或 `"unknown"`。`55`–`91` 为抽样公开详情页实测到的 `rel`，不代表平台承诺 |
+| `review_speed` | 枚举 | `"fast"`、`"medium"`、`"slow"` 或 `"unknown"`。`55`–`91` 依次对应 3 天内、7 天内、更久、站点未说明 |
 | `notes` | 字符串 | 通用、实用的白帽提交建议 |
+
+### 数据来源
+
+- **`1`–`54`：** 来自最初的 1,124 个目录实测审计。
+- **`55`–`91`：** 候选来自 [bluescorpio/seo-backlinks](https://github.com/bluescorpio/seo-backlinks) 的已验证平台清单，感谢其维护者。每一条都在 2026 年 12 月重新独立复核：首页与提交页经 `check_directories.py` 检测均为 `alive` 且无投毒特征，并逐一阅读提交页、扫描其链接到的定价、FAQ 与政策页面，确认站点写明了免费路径且不强制挂徽章或互链。未沿用上游的 DR 与 dofollow 说法。复核过程没有实际提交表单，因此收录结果与审核时长以各站点说明为准。
 
 ---
 
