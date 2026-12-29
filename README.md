@@ -1,12 +1,12 @@
 # Clean Directory Kit
 
-**A sanitized, white-hat SaaS/indie/AI directory dataset, 100% offline submission tracker, and zero-dependency Python liveness & poison-hijack auditor.**
+**English** | [简体中文](./README.zh-CN.md)
 
-**一套经过实测清洗的白帽出海目录数据集、100% 离线本地筛选与投递追踪器，以及零依赖 Python 存活与毒站劫持巡检工具。**
+**A sanitized, white-hat SaaS/indie/AI directory dataset, 100% offline submission tracker, and zero-dependency Python liveness & poison-hijack auditor.**
 
 ---
 
-## Audit Funnel · 1,124 目录实测漏斗
+## Audit Funnel
 
 Before launching a new web product, indie developers often waste days submitting to stale spreadsheet lists full of dead links, expired domains hijacked by online casinos, and coercive badge traps. This repository distills a real-world audit of **1,124** global SaaS, startup, developer, and AI directories down to **54** verified-live, free, no-mandatory-badge core targets:
 
@@ -19,7 +19,7 @@ Before launching a new web product, indie developers often waste days submitting
 
 ---
 
-## Quick Start · 三步上手
+## Quick Start
 
 ```bash
 git clone https://github.com/keokeo/clean-directory-kit.git
@@ -35,21 +35,21 @@ python3 scripts/check_directories.py --input data/tier-s-clean-54.csv --workers 
 python3 scripts/check_directories.py --input data/tier-s-clean-54.csv --workers 8 --timeout 10 --check-github-activity --out report.json --markdown report.md
 ```
 
-> On Linux use `xdg-open index.html`; on Windows use `start index.html`. `index.html` enforces a strict offline Content Security Policy (`connect-src 'none'`), makes zero external requests, persists your submission status and notes in `localStorage`, and exports formula-safe CSV files.
+> On Linux use `xdg-open index.html`; on Windows use `start index.html`. [`index.html`](./index.html) enforces a strict offline Content Security Policy (`connect-src 'none'`), makes zero external requests, persists your submission status and notes in `localStorage`, and exports formula-safe CSV files.
 
-### CLI reference
+### CLI Reference
 
 - `-h`, `--help` and `--version` print information and exit.
-- `-i`, `--input` requires one UTF-8 CSV (with a `url` column), JSON (array or `items` array of strings or objects with `url`), or TXT file (one URL per line, ignoring blank lines and # comments). Use HTTP(S) URLs. The limits are 2 MiB and 5,000 entries per file.
+- `-i`, `--input` requires one UTF-8 CSV (with a `url` column), JSON (array or `items` array of strings or objects with `url`), or TXT file (one URL per line, ignoring blank lines and `#` comments). Use HTTP(S) URLs. The limits are 2 MiB and 5,000 entries per file.
 - `--workers` accepts 1–64 threads (default 8). `--timeout` sets a positive per-request timeout in seconds (default 10).
-- `--check-github-activity` enables repository checks. `--github-api-base` sets the GitHub API endpoint (default https://api.github.com). Use HTTP or HTTPS with a hostname. With `GITHUB_TOKEN` set, HTTPS is required except for `localhost`, `127.0.0.1` and `::1`. Redirects do not forward the token.
+- `--check-github-activity` enables repository checks. `--github-api-base` sets the GitHub API endpoint (default `https://api.github.com`). Use HTTP or HTTPS with a hostname. With `GITHUB_TOKEN` set, HTTPS is required except for `localhost`, `127.0.0.1` and `::1`. Redirects do not forward the token.
 - `--out` writes JSON and `--markdown` writes Markdown. Use separate files. Both slash styles work as path separators. Directory arguments and trailing separators are rejected. The CLI never walks directories.
 
-Exit code 0 indicates success, 1 indicates invalid content or a dead or high-risk URL, and 2 indicates usage or file errors. Audit findings still produce reports. Run the offline tests with `python3 -m unittest discover`.
+Exit code `0` indicates success, `1` indicates invalid content or a dead or high-risk URL, and `2` indicates usage or file errors. Audit findings still produce reports. Run the offline tests with `python3 -m unittest discover`.
 
 ---
 
-## Repository Structure · 目录结构
+## Repository Structure
 
 ```text
 clean-directory-kit/
@@ -62,16 +62,21 @@ clean-directory-kit/
 ├── skills/
 │   └── directory-liveness-audit/
 │       └── SKILL.md                          # Agent skill guide (Claude Code, Codex, Cursor, etc.)
-├── README.md
+├── tests/
+│   └── test_cli.py                           # Offline unit tests for the audit CLI
+├── README.md                                 # English documentation (default)
+├── README.zh-CN.md                           # Simplified Chinese documentation
 ├── LICENSE                                   # MIT License
 └── .gitignore
 ```
 
+> Using an AI coding agent? See the [Directory Liveness Audit Skill](./skills/directory-liveness-audit/SKILL.md).
+
 ---
 
-## Dataset Schema · 数据字段说明
+## Dataset Schema
 
-Both [`data/tier-s-clean-54.json`](data/tier-s-clean-54.json) and [`data/tier-s-clean-54.csv`](data/tier-s-clean-54.csv) share an identical 12-column schema across 54 verified entries:
+Both [`data/tier-s-clean-54.json`](./data/tier-s-clean-54.json) and [`data/tier-s-clean-54.csv`](./data/tier-s-clean-54.csv) share an identical 12-column schema across 54 verified entries:
 
 | Field | Type | Description |
 | --- | --- | --- |
@@ -90,7 +95,7 @@ Both [`data/tier-s-clean-54.json`](data/tier-s-clean-54.json) and [`data/tier-s-
 
 ---
 
-## 6 Blacklist Categories & The 70 Badge Traps · 六类外链黑名单与 70 个徽章陷阱
+## 6 Blacklist Categories & The 70 Badge Traps
 
 Why 333 domains were purged from the 1,124 audited candidates:
 
@@ -105,9 +110,9 @@ Why 333 domains were purged from the 1,124 audited candidates:
 
 ---
 
-## Honest Measurement Boundaries · 实测边界声明
+## Honest Measurement Boundaries
 
-- **Point-in-time snapshot (Dec 2026):** Directory ownership, SSL certificates, free-queue policies, and GitHub archive states drift continuously. Always re-run `python3 scripts/check_directories.py` right before starting a launch campaign.
+- **Point-in-time snapshot (Dec 2026):** Directory ownership, SSL certificates, free-queue policies, and GitHub archive states drift continuously. Always re-run [`scripts/check_directories.py`](./scripts/check_directories.py) (`python3 scripts/check_directories.py`) right before starting a launch campaign.
 - **No claimed single-directory ranking lift:** Submitting to clean directories builds brand entities, discovery surfaces, and safe baseline links, but individual directory impact on Google search rankings is unmeasured and varies by niche and content quality.
 - **Paid-only directories excluded:** `$99+` paid-only directories were not purchased or benchmarked in this kit; this dataset focuses strictly on genuinely free, no-mandatory-badge white-hat paths.
 
@@ -115,4 +120,4 @@ Why 333 domains were purged from the 1,124 audited candidates:
 
 ## License
 
-MIT License — see [LICENSE](LICENSE).
+MIT License — see [LICENSE](./LICENSE).
