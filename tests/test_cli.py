@@ -1,3 +1,4 @@
+import csv
 import http.server
 import json
 import os
@@ -9,10 +10,14 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlsplit
 
 from scripts import check_directories as audit
 
 ROOT = Path(__file__).resolve().parents[1]
+TOTAL = 91
+FIELDS = ["id", "name", "url", "submit_url", "group", "ref_dr", "dr_tier", "accepts_non_ai",
+          "no_badge_required", "link_type", "review_speed", "notes"]
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -71,7 +76,7 @@ class CliTests(unittest.TestCase):
     def test_help_matches_readme(self):
         flags = r"(?<![\w-])--?[a-z][a-z-]*"
         docs = (ROOT / "README.md").read_text(encoding="utf-8")
-        section = docs.split("### CLI reference")[1].split("Exit code")[0]
+        section = docs.split("### CLI Reference")[1].split("Exit code")[0]
         self.assertEqual(set(re.findall(flags, self.cli(0, "--help"))),
                          set(re.findall(flags, section)))
         self.assertIn("1.0", self.cli(0, "--version"))
@@ -178,4 +183,71 @@ class CliTests(unittest.TestCase):
 
     def test_bundled_inputs(self):
         for ext in ("csv", "json"):
-            self.assertEqual(len(audit.load_input_entries(ROOT / f"data/tier-s-clean-54.{ext}")), 54)
+            self.assertEqual(len(audit.load_input_entries(ROOT / f"data/tier-s-clean.{ext}")), TOTAL)
+
+
+class DatasetTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = json.loads((ROOT / "data/tier-s-clean.json").read_text(encoding="utf-8"))
+        cls.html = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    def test_schema(self):
+        self.assertEqual([row["id"] for row in self.rows], list(range(1, TOTAL + 1)))
+        for row in self.rows:
+            with self.subTest(name=row.get("name")):
+                self.assertEqual(list(row), FIELDS)
+                for key in ("name", "notes"):
+                    self.assertTrue(row[key].strip())
+                for key in ("url", "submit_url"):
+                    self.assertRegex(row[key], r"^https://[^\s/]+\.[^\s/]+")
+                self.assertIn(row["group"], ("Group A", "Group B", "Group C"))
+                self.assertIs(row["accepts_non_ai"], row["group"] != "Group C")
+                self.assertIs(row["no_badge_required"], True)
+                self.assertIn(row["link_type"], ("dofollow", "nofollow", "mixed", "unknown"))
+                self.assertIn(row["review_speed"], ("fast", "medium", "slow", "unknown"))
+                self.assertEqual(row["dr_tier"], self.expected_tier(row["ref_dr"]))
+
+    @staticmethod
+    def expected_tier(dr):
+        if dr is None:
+            return "unknown"
+        for floor, tier in ((90, "DR 90+"), (80, "DR 80-89"), (70, "DR 70-79"), (50, "DR 50-69")):
+            if dr >= floor:
+                return tier
+        return "DR <50"
+
+    def test_no_duplicates(self):
+        keys = []
+        for row in self.rows:
+            url = urlsplit(row["url"].lower())
+            keys.append(url.hostname.removeprefix("www.") + url.path.rstrip("/"))
+        self.assertEqual(len(keys), len(set(keys)))
+        names = [row["name"].casefold() for row in self.rows]
+        self.assertEqual(len(names), len(set(names)))
+
+    def test_csv_matches_json(self):
+        with (ROOT / "data/tier-s-clean.csv").open(encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream, strict=True)
+            rows = list(reader)
+        self.assertEqual(reader.fieldnames, FIELDS)
+        self.assertEqual(rows, [
+            {key: "" if value is None else str(value).lower() if isinstance(value, bool) else str(value)
+             for key, value in row.items()} for row in self.rows
+        ])
+
+    def test_html_matches_json(self):
+        embedded = re.search(r"var DIRECTORIES = (\[.*?\]);\n", self.html)
+        self.assertEqual(json.loads(embedded[1]), self.rows)
+        for text in (f"<h1>{TOTAL} Verified", f'id="count-todo">{TOTAL}<', f'data-count="all">({TOTAL})<',
+                     f"Showing {TOTAL} of {TOTAL} directories", f"view all {TOTAL} verified"):
+            self.assertIn(text, self.html)
+
+    def test_docs_match_dataset(self):
+        for name in ("README.md", "README.zh-CN.md", "skills/directory-liveness-audit/SKILL.md"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            with self.subTest(name=name):
+                self.assertIn(str(TOTAL), text)
+                self.assertNotIn("tier-s-clean-54", text)
+                for path in re.findall(r"data/[\w.-]+\.(?:csv|json)", text):
+                    self.assertTrue((ROOT / path).is_file(), path)
