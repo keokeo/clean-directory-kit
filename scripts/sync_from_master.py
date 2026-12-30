@@ -21,11 +21,13 @@ import datetime
 import html
 import io
 import json
+import math
 import os
 import pathlib
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any, Callable
@@ -159,8 +161,24 @@ def git(*args: str) -> bytes:
     return result.stdout
 
 
+def changed_blobs(sha: str) -> list[tuple[str, str]]:
+    """Return (blob, path) for each file a commit adds or changes, against every parent."""
+    fields = git("diff-tree", "--root", "--no-commit-id", "-r", "-m", "-z", "--no-renames", "--raw",
+                 sha).decode("utf-8", errors="replace").split("\0")
+    blobs = []
+    for meta, name in zip(fields[::2], fields[1::2]):
+        _old_mode, new_mode, _old_blob, new_blob, _status = meta.split()
+        if new_mode not in (":000000", "000000", "160000"):  # Skip deletions and submodules.
+            blobs.append((new_blob, name))
+    return blobs
+
+
 def scan_repository(terms: list[re.Pattern[str]], pending: dict[str, str]) -> tuple[list[str], int, int]:
-    """Scan every tracked or unignored file (pending content wins) and all unpushed commits."""
+    """Scan every tracked or unignored file (pending content wins) and all unpushed commits.
+
+    Commits are scanned by message, identity, and every file version they introduce, because a
+    push publishes text that a later commit already removed.
+    """
     names = {n for n in git("ls-files", "-coz", "--exclude-standard").decode().split("\0") if n} | set(pending)
     hits: list[str] = []
     for name in sorted(names):
@@ -171,8 +189,16 @@ def scan_repository(terms: list[re.Pattern[str]], pending: dict[str, str]) -> tu
         hits += scan_text(name, text, terms) + scan_text(f"file name {name}", name, terms)
     log = git("log", "--format=%H%x00%an <%ae>%n%cn <%ce>%n%B%x01", "HEAD", "--not", "--remotes=origin").decode()
     commits = [entry.strip().split("\0", 1) for entry in log.split("\x01") if entry.strip()]
+    seen: set[tuple[str, str]] = set()
     for sha, message in commits:
         hits += scan_text(f"commit {sha[:9]}", message, terms)
+        for blob, name in changed_blobs(sha):
+            if (blob, name) in seen:
+                continue
+            seen.add((blob, name))
+            text = git("cat-file", "blob", blob).decode("utf-8", errors="replace")
+            hits += [f"commit {sha[:9]} {hit}" for hit in
+                     scan_text(name, text, terms) + scan_text(f"file name {name}", name, terms)]
     return hits, len(names), len(commits)
 
 
@@ -270,15 +296,25 @@ def policy_problem(submit_text: str, all_text: str) -> str | None:
     return None
 
 
+class HttpsRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only over HTTPS and within the same registrable domain."""
+
+    max_redirections = audit.MAX_REDIRECT_HOPS
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        same_site = audit.registrable_domain(host_of(newurl)) == audit.registrable_domain(host_of(req.full_url))
+        if urllib.parse.urlsplit(newurl).scheme.lower() != "https" or not same_site:
+            raise urllib.error.HTTPError(req.full_url, code, "redirect refused", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch_page(url: str, timeout: float) -> tuple[str, str]:
     """Return raw HTML and visible text, or empty strings when the page cannot be read."""
     request = urllib.request.Request(url, headers={"User-Agent": audit.USER_AGENT, "Accept": "text/html",
                                                    "Accept-Language": "en-US,en;q=0.9"})
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with urllib.request.build_opener(HttpsRedirectHandler()).open(request, timeout=timeout) as response:
             raw = response.read(MAX_PAGE_BYTES)
-            if audit.registrable_domain(host_of(response.geturl())) != audit.registrable_domain(host_of(url)):
-                return "", ""
     except (OSError, ValueError, audit.http.client.HTTPException):
         return "", ""
     title, text = audit.extract_title_and_visible_text(raw)
@@ -291,6 +327,8 @@ def live_check(home: str, submit: str, timeout: float) -> dict[str, Any]:
     for label, result in zip(("homepage", "submit page"), results):
         if result["status"] != "alive":
             return {"problem": f"{label} {result['status']}"}
+        if any(urllib.parse.urlsplit(hop["url"]).scheme.lower() != "https" for hop in result["redirect_chain"]):
+            return {"problem": f"{label} redirects over plain HTTP"}
     markup, submit_text = fetch_page(submit, timeout)
     links = {urllib.parse.urljoin(submit, html.unescape(h)).split("#")[0]
              for h in re.findall(r"""href=["']([^"'#]+)""", markup)}
@@ -331,7 +369,7 @@ def build_row(row: dict[str, str], live: dict[str, Any], config: dict[str, Any],
     col = config["columns"]
     domain = row[col["domain"]].lower().removeprefix("www.")
     name = re.sub(r"\s+", " ", row[col["name"]]).strip()
-    if not re.fullmatch(r"[A-Za-z0-9 .&'()+!-]{2,40}", name) or GENERIC_NAME_RE.search(name):
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 .&'()+!-]{1,39}", name) or GENERIC_NAME_RE.search(name):
         name = domain
     label = domain.rsplit(".", 1)[0]
     ai_only = config.get("ai_only") and re.search(config["ai_only"], row[col["notes"]])
@@ -356,8 +394,15 @@ def build_row(row: dict[str, str], live: dict[str, Any], config: dict[str, Any],
 
 # --- Rendering ----------------------------------------------------------------------------
 
+FORMULA_RE = re.compile(r"[=+\-@\t\r]")
+
+
 def render(rows: list[dict[str, Any]], month: datetime.date | None) -> dict[str, str]:
     """Render every derived file. A template that no longer matches is an error, not a skip."""
+    for row in rows:
+        for field in FIELDS:
+            if FORMULA_RE.match(str(row[field])):
+                raise SyncError(f"row {row['id']}: {field} starts with a spreadsheet formula character")
     total, added = len(rows), len(rows) - AUDIT_ROWS - UPSTREAM_ROWS
     a, b, c = (sum(r["group"] == f"Group {g}" for r in rows) for g in "ABC")
     first = AUDIT_ROWS + UPSTREAM_ROWS + 1
@@ -367,11 +412,15 @@ def render(rows: list[dict[str, Any]], month: datetime.date | None) -> dict[str,
     for row in rows:
         writer.writerow(["" if v is None else str(v).lower() if isinstance(v, bool) else v
                          for v in (row[f] for f in FIELDS)])
-    compact = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    compact = json.dumps(rows, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     edits: dict[str, list[tuple[str, str]]] = {
         "index.html": [
             (r"(?<=Clean Directory Kit \u2014 )\d+(?= Verified)", f"{total}"),
             (r"(?<=<h1>)\d+(?= Verified)", f"{total}"),
+            (r"54 targets filtered from 1,124 audited domains plus 37 independently re-verified additions sourced from "
+             r"bluescorpio/seo-backlinks and \d+ imported through a gated sync, \d+ in total\.",
+             "54 targets filtered from 1,124 audited domains plus 37 independently re-verified additions sourced from "
+             f"bluescorpio/seo-backlinks and {added} imported through a gated sync, {total} in total."),
             (r"54 \+ 37 \+ \d+ = \d+", f"54 + 37 + {added} = {total}"),
             (r"(?<=\+ 37 and )\d+(?= re-verified additions)", f"{added}"),
             (r'(?<=id="count-todo">)\d+', f"{total}"),
@@ -475,6 +524,16 @@ def collect(config: dict[str, Any], args: argparse.Namespace, rows: list[dict[st
     return added, stats
 
 
+def positive_seconds(value: str) -> float:
+    try:
+        seconds = float(value)
+    except ValueError:
+        seconds = math.nan
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise argparse.ArgumentTypeError("must be a positive, finite number of seconds")
+    return seconds
+
+
 def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
     parser.add_argument("--config", type=pathlib.Path,
@@ -483,7 +542,7 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--master-csv", type=pathlib.Path, help="source CSV (default: master_csv in the config)")
     parser.add_argument("--blacklist-csv", type=pathlib.Path, help="blacklist CSV (default: blacklist_csv in the config)")
     parser.add_argument("--workers", type=int, choices=range(1, 33), default=32, metavar="1-32")
-    parser.add_argument("--timeout", type=float, default=10.0, help="per-request timeout in seconds")
+    parser.add_argument("--timeout", type=positive_seconds, default=10.0, help="per-request timeout in seconds")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="run every gate and report, but write nothing")
     mode.add_argument("--render-only", action="store_true", help="re-render derived files from the JSON, no import")

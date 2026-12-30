@@ -1,11 +1,15 @@
 import csv
 import datetime
+import http.server
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
+import urllib.error
+import urllib.request
 from unittest.mock import patch
 
 from scripts import sync_from_master as sync
@@ -55,6 +59,54 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(self.check("Submit for free. Free review: live in about 193 days"), "free queue too long")
         self.assertEqual(self.check("Submit for free after a 10-week queue"), "free queue too long")
         self.assertEqual(self.check(""), "submit page not readable")
+
+
+class NetworkTests(unittest.TestCase):
+    def test_timeout_must_be_positive_and_finite(self):
+        for value in ("0", "-1", "nan", "inf", "-inf", "soon"):
+            with self.subTest(value=value), patch("sys.stderr"), self.assertRaises(SystemExit) as caught:
+                sync.parse_args([f"--timeout={value}"])
+            self.assertEqual(caught.exception.code, 2)
+        self.assertEqual(sync.parse_args(["--timeout", "2.5"]).timeout, 2.5)
+
+    def test_redirects_stay_on_https_and_on_site(self):
+        handler = sync.HttpsRedirectHandler()
+        request = urllib.request.Request("https://www.good.example/submit")
+        for url in ("http://good.example/submit", "ftp://good.example/x", "https://other.example.org/submit"):
+            with self.subTest(url=url), self.assertRaises(urllib.error.HTTPError) as caught:
+                handler.redirect_request(request, None, 302, "Found", {}, url)
+            caught.exception.close()
+        followed = handler.redirect_request(request, None, 302, "Found", {}, "https://good.example/add")
+        self.assertEqual(followed.full_url, "https://good.example/add")
+
+    def test_fetch_page_does_not_follow_a_refused_redirect(self):
+        visited = []
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                visited.append(self.path)
+                self.send_response(302 if self.path == "/start" else 200)
+                self.send_header("Location", "/next")
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(server.server_close)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        with patch.dict("os.environ", {"NO_PROXY": "*", "no_proxy": "*"}):
+            self.assertEqual(sync.fetch_page(f"http://127.0.0.1:{server.server_port}/start", 5), ("", ""))
+        self.assertEqual(visited, ["/start"])
+
+    def test_live_check_refuses_a_plain_http_hop(self):
+        result = {"status": "alive", "redirect_chain": [{"status": 301, "url": "http://good.example/"}]}
+        with patch.object(sync.audit, "audit_single_entry", return_value=result):
+            self.assertEqual(sync.live_check("https://good.example", "https://good.example/submit", 1)["problem"],
+                             "homepage redirects over plain HTTP")
 
 
 class LeakGateTests(unittest.TestCase):
@@ -112,6 +164,11 @@ class SyncTests(unittest.TestCase):
         for name, header, body in (("master.csv", HEADERS, rows), ("black.csv", ["domain"], [[d] for d in blacklist])):
             with (self.private / name).open("w", encoding="utf-8-sig", newline="") as stream:
                 csv.writer(stream).writerows([header, *body])
+
+    def commit(self, message):
+        subprocess.run(["git", "-C", str(self.repo), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@example.com", "commit",
+                        "-q", "--allow-empty", "-m", message], check=True)
 
     def sync(self, *flags, live=None):
         path = self.private / "sync.json"
@@ -184,9 +241,70 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(len(self.rows()), count)
 
     def test_leak_in_unpushed_commit_message(self):
-        subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@example.com", "commit",
-                        "-q", "--allow-empty", "-m", "sync acmewidgets"], check=True)
+        self.commit("sync acmewidgets")
         self.assertEqual(self.sync("--check"), 3)
+
+    def test_leak_removed_by_a_later_commit(self):
+        for label, name, body in (("content", "notes.txt", "see acmewidgets"), ("name", "acmewidgets.txt", "clean")):
+            with self.subTest(label=label):
+                (self.repo / name).write_text(body, encoding="utf-8")
+                self.commit("add notes")
+                (self.repo / name).unlink()
+                self.commit("remove notes")
+                self.assertEqual(self.sync("--check"), 3)
+                before = self.snapshot()
+                self.assertEqual(self.sync(), 3)
+                self.assertEqual(self.snapshot(), before)
+                # Once those commits are on the remote, only newer commits are scanned.
+                subprocess.run(["git", "-C", str(self.repo), "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+                self.assertEqual(self.sync("--check"), 0)
+
+    def test_leak_introduced_by_a_merge_commit(self):
+        git = ["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+        subprocess.run([*git, "checkout", "-q", "-b", "side"], check=True)
+        self.commit("side")
+        subprocess.run([*git, "checkout", "-q", "-"], check=True)
+        self.commit("main")
+        subprocess.run([*git, "merge", "-q", "--no-ff", "--no-commit", "side"], check=True,
+                       stdout=subprocess.DEVNULL)
+        (self.repo / "notes.txt").write_text("acmewidgets", encoding="utf-8")
+        self.commit("merge")
+        (self.repo / "notes.txt").unlink()
+        self.commit("remove notes")
+        self.assertEqual(self.sync("--check"), 3)
+
+    def test_formula_cells_are_refused(self):
+        for start in ("=", "+", "-", "@", "\t", "\r"):
+            for field in ("name", "notes"):
+                with self.subTest(start=start, field=field):
+                    rows = self.rows()
+                    rows[-1][field] = start + "SUM(A1)"
+                    with self.assertRaises(sync.SyncError):
+                        sync.render(rows, None)
+
+    def test_formula_in_dataset_blocks_every_write(self):
+        rows = self.rows()
+        rows[-1]["notes"] = "=1+1"
+        (self.repo / sync.DATA_JSON).write_text(json.dumps(rows), encoding="utf-8")
+        before = self.snapshot()
+        path = self.private / "sync.json"
+        path.write_text(json.dumps(self.config), encoding="utf-8")
+        with patch("sys.stdout"), patch("sys.stderr"):
+            self.assertEqual(sync.main(["--config", str(path), "--render-only"]), 1)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_source_name_must_start_with_a_letter_or_digit(self):
+        for name in ("+Good Tools", "-Good Tools", "(Good) Tools", "=Good", "@Good", "G", "A" * 41):
+            row = dict(zip(self.config["columns"].values(), [""] * 9), name=name, domain="good.example", entry=GOOD[6])
+            self.assertEqual(sync.build_row(row, LIVE, self.config, 1)["name"], "good.example", name)
+
+    def test_embedded_json_cannot_close_the_script(self):
+        rows = self.rows()
+        rows[-1]["notes"] = "Text </script><!-- <script> end"
+        page = sync.render(rows, None)["index.html"]
+        line = next(x for x in page.split("\n") if "var DIRECTORIES = " in x)
+        self.assertNotIn("<", line)
+        self.assertEqual(json.loads(line.split(" = ", 1)[1].rstrip(";")), rows)
 
     def test_missing_private_config_fails_closed(self):
         for change in ({"deny_terms": []}, {"deny_registry": str(self.private / "none.json")}):

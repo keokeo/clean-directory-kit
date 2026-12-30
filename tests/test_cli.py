@@ -251,7 +251,9 @@ class DatasetTests(unittest.TestCase):
         embedded = re.search(r"var DIRECTORIES = (\[.*?\]);\n", self.html)
         self.assertEqual(json.loads(embedded[1]), self.rows)
         for text in (f"<h1>{TOTAL} Verified", f'id="count-todo">{TOTAL}<', f'data-count="all">({TOTAL})<',
-                     f"Showing {TOTAL} of {TOTAL} directories", f"view all {TOTAL} verified"):
+                     f"Showing {TOTAL} of {TOTAL} directories", f"view all {TOTAL} verified",
+                     f"seo-backlinks and {TOTAL - 91} imported through a gated sync, {TOTAL} in total.",
+                     f"54 + 37 + {TOTAL - 91} = {TOTAL}"):
             self.assertIn(text, self.html)
 
     def test_docs_match_dataset(self):
