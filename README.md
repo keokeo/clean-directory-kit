@@ -8,7 +8,7 @@
 
 ## Audit Funnel
 
-Before launching a new web product, indie developers often waste days submitting to stale spreadsheet lists full of dead links, expired domains hijacked by online casinos, and coercive badge traps. This repository distills a real-world audit of **1,124** global SaaS, startup, developer, and AI directories down to **54** verified-live, free, no-mandatory-badge core targets. A separate December 2026 batch adds **37** re-verified directories, and a gated sync adds **35** more, for **126** in total:
+Before launching a new web product, indie developers often waste days submitting to stale spreadsheet lists full of dead links, expired domains hijacked by online casinos, and coercive badge traps. This repository distills a real-world audit of **1,124** global SaaS, startup, developer, and AI directories down to **54** verified-live, free, no-mandatory-badge core targets. A separate December 2026 batch adds **37** re-verified directories, and a gated sync adds **34** more, for **125** in total:
 
 | Stage | Count | Share | What Happened |
 | --- | ---: | ---: | --- |
@@ -17,7 +17,7 @@ Before launching a new web product, indie developers often waste days submitting
 | **3. Alive Pool** | `791` | `70.4%` | Exposed **75.1% free-queue ghosting** (`214/285` unreviewed; `5/36` Awesome PRs merged) and **70 badge traps** |
 | **4. Tier-S Free & No-Badge Core** | `54` | `4.8%` | Curated clean baseline split across Group A (SaaS entities), Group B (Indie & GitHub), and Group C (AI directories) |
 | **5. Re-verified Additions** | `+37` | — | Screened from a separate upstream list, outside the 1,124 audit; see [Dataset Sources](#dataset-sources) |
-| **6. Gated Sync** | `+35` | — | Imported from the maintainer's own list after passing the automated gates; see [Dataset Sources](#dataset-sources) |
+| **6. Gated Sync** | `+34` | — | Imported from the maintainer's own list after passing the automated gates; see [Dataset Sources](#dataset-sources) |
 
 ---
 
@@ -57,8 +57,8 @@ Exit code `0` indicates success, `1` indicates invalid content or a dead or high
 clean-directory-kit/
 ├── index.html                                # Single-file 100% offline filter & progress tracker (<250 KB)
 ├── data/
-│   ├── tier-s-clean.json                     # 126 curated free, no-badge directories (JSON)
-│   ├── tier-s-clean.csv                      # Identical 126-row dataset (RFC-4180 CSV)
+│   ├── tier-s-clean.json                     # 125 curated free, no-badge directories (JSON)
+│   ├── tier-s-clean.csv                      # Identical 125-row dataset (RFC-4180 CSV)
 │   └── sync-exclusions.csv                   # Domains reviewed and kept out of the dataset, with reasons
 ├── scripts/
 │   ├── check_directories.py                  # Zero-dependency Python 3 liveness, CF & poison auditor
@@ -81,11 +81,11 @@ clean-directory-kit/
 
 ## Dataset Schema
 
-Both [`data/tier-s-clean.json`](./data/tier-s-clean.json) and [`data/tier-s-clean.csv`](./data/tier-s-clean.csv) share an identical 12-column schema across 126 verified entries (28 in Group A, 54 in Group B, 44 in Group C; 82 accept non-AI products and 44 are AI-only):
+Both [`data/tier-s-clean.json`](./data/tier-s-clean.json) and [`data/tier-s-clean.csv`](./data/tier-s-clean.csv) share an identical 12-column schema across 125 verified entries (28 in Group A, 53 in Group B, 44 in Group C; 81 accept non-AI products and 44 are AI-only):
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `id` | integer (`1`–`126`) | Stable row identifier; new entries are appended so saved progress keeps its mapping |
+| `id` | integer (`1`–`125`) | Stable row identifier; new entries are appended so saved progress keeps its mapping |
 | `name` | string | Official directory or platform name |
 | `url` | string (`https://...`) | Unique homepage or repository URL |
 | `submit_url` | string (`https://...`) | Direct submission, vendor onboarding, or `CONTRIBUTING.md` URL |
@@ -93,7 +93,7 @@ Both [`data/tier-s-clean.json`](./data/tier-s-clean.json) and [`data/tier-s-clea
 | `ref_dr` | integer (`0`–`100`) or null | Public reference Domain Rating snapshot; null in JSON and empty in CSV when not measured (all of `55`–`91`, some later rows) |
 | `dr_tier` | enum | `"DR 90+"`, `"DR 80-89"`, `"DR 70-79"`, `"DR 50-69"`, `"DR <50"`, or `"unknown"` |
 | `accepts_non_ai` | boolean | `true` for Group A & B (non-AI tools welcome); `false` for Group C (AI-focused) |
-| `no_badge_required` | boolean | `true` for all 126 entries in this clean Tier-S pool |
+| `no_badge_required` | boolean | `true` for all 125 entries in this clean Tier-S pool |
 | `link_type` | enum | `"dofollow"`, `"nofollow"`, `"mixed"`, or `"unknown"`. For `55`–`91` this is the `rel` observed on sampled public listings, not a platform guarantee; later rows use `"unknown"` when it was not checked |
 | `review_speed` | enum | `"fast"`, `"medium"`, `"slow"`, or `"unknown"`. For `55`–`91`: up to 3 days, up to 7 days, longer, or no stated time; later rows use the same scale |
 | `notes` | string | Generic, practical white-hat submission tip |
@@ -102,7 +102,7 @@ Both [`data/tier-s-clean.json`](./data/tier-s-clean.json) and [`data/tier-s-clea
 
 - **`1`–`54`:** the original audit of 1,124 directories.
 - **`55`–`91`:** candidates came from the verified platform list in [bluescorpio/seo-backlinks](https://github.com/bluescorpio/seo-backlinks). Thanks to its maintainers. Each was then checked independently in December 2026: `check_directories.py` returned `alive` with no poison signatures for both the homepage and the submission page, and the submission page was read, and linked pricing, FAQ, and policy pages scanned, to confirm a stated free path with no mandatory badge or reciprocal link. No upstream DR or dofollow claims were copied. No forms were submitted during this check, so acceptance and review times remain as stated by each site.
-- **`92`–`126`:** imported by [`scripts/sync_from_master.py`](./scripts/sync_from_master.py) from the maintainer's own directory list. A row is added only if the list marks it as free, the homepage and submission page both audit as `alive`, and the site's own pages state a free path with no required badge or backlink and no free queue longer than 60 days. Pages that need JavaScript or a login to show their terms are left out. `ref_dr` is a third-party snapshot from that list, and no forms were submitted during these checks.
+- **`92`–`125`:** imported by [`scripts/sync_from_master.py`](./scripts/sync_from_master.py) from the maintainer's own directory list. A row is added only if the list marks it as free, the homepage and submission page both audit as `alive`, and the site's own pages state a free path with no required badge or backlink and no free queue longer than 60 days. Pages that need JavaScript or a login to show their terms are left out. `ref_dr` is a third-party snapshot from that list, and no forms were submitted during these checks.
 
 ---
 

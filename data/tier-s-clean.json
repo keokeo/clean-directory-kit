@@ -1723,20 +1723,6 @@
   },
   {
     "id": 124,
-    "name": "ToolsCase",
-    "url": "https://toolscase.com",
-    "submit_url": "https://toolscase.com/submit-tool",
-    "group": "Group B",
-    "ref_dr": null,
-    "dr_tier": "unknown",
-    "accepts_non_ai": true,
-    "no_badge_required": true,
-    "link_type": "unknown",
-    "review_speed": "unknown",
-    "notes": "Free product listing path stated on the site; no account is needed, and any paid upgrade is optional."
-  },
-  {
-    "id": 125,
     "name": "Onlydirectory.LOL",
     "url": "https://onlydirectory.lol",
     "submit_url": "https://www.onlydirectory.lol/submit",
@@ -1750,7 +1736,7 @@
     "notes": "Free product listing path stated on the site; no account is needed, and any paid upgrade is optional."
   },
   {
-    "id": 126,
+    "id": 125,
     "name": "Stepthrough SaaS Directory",
     "url": "https://ynteractive.com",
     "submit_url": "https://ynteractive.com/content/saas/submit",
