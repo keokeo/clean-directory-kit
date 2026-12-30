@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from scripts import check_directories as audit
 
 ROOT = Path(__file__).resolve().parents[1]
-TOTAL = 91
+TOTAL = len(json.loads((ROOT / "data/tier-s-clean.json").read_text(encoding="utf-8")))
 FIELDS = ["id", "name", "url", "submit_url", "group", "ref_dr", "dr_tier", "accepts_non_ai",
           "no_badge_required", "link_type", "review_speed", "notes"]
 
@@ -191,6 +191,17 @@ class DatasetTests(unittest.TestCase):
     def setUpClass(cls):
         cls.rows = json.loads((ROOT / "data/tier-s-clean.json").read_text(encoding="utf-8"))
         cls.html = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    def test_earlier_batches_are_kept(self):
+        self.assertGreaterEqual(TOTAL, 91)
+        self.assertEqual((self.rows[0]["name"], self.rows[53]["name"], self.rows[90]["name"]),
+                         ("Trustpilot", "BroUseAI", "Toolsground"))
+
+    def test_exclusions_are_not_listed(self):
+        with (ROOT / "data/sync-exclusions.csv").open(encoding="utf-8", newline="") as stream:
+            excluded = {row["domain"] for row in csv.DictReader(stream, strict=True)}
+        listed = {urlsplit(row["url"]).hostname.removeprefix("www.") for row in self.rows}
+        self.assertFalse(excluded & listed)
 
     def test_schema(self):
         self.assertEqual([row["id"] for row in self.rows], list(range(1, TOTAL + 1)))
