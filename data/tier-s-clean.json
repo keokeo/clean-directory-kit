@@ -1748,5 +1748,47 @@
     "link_type": "unknown",
     "review_speed": "unknown",
     "notes": "Free product listing path stated on the site; no account is needed, and any paid upgrade is optional."
+  },
+  {
+    "id": 126,
+    "name": "ToolIndex (StrategicFlow)",
+    "url": "https://audit.strategicflow.tech",
+    "submit_url": "https://audit.strategicflow.tech/directory",
+    "group": "Group B",
+    "ref_dr": null,
+    "dr_tier": "unknown",
+    "accepts_non_ai": true,
+    "no_badge_required": true,
+    "link_type": "dofollow",
+    "review_speed": "unknown",
+    "notes": "Free product listing path stated on the site; no account is needed, and any paid upgrade is optional."
+  },
+  {
+    "id": 127,
+    "name": "Geodeck",
+    "url": "https://geodeck.io",
+    "submit_url": "https://geodeck.io/submit/",
+    "group": "Group B",
+    "ref_dr": null,
+    "dr_tier": "unknown",
+    "accepts_non_ai": true,
+    "no_badge_required": true,
+    "link_type": "unknown",
+    "review_speed": "unknown",
+    "notes": "Free product listing path stated on the site; check the account requirement on the form, and any paid upgrade is optional."
+  },
+  {
+    "id": 128,
+    "name": "TomLaunches",
+    "url": "https://tomlaunches.com",
+    "submit_url": "https://tomlaunches.com/submit",
+    "group": "Group B",
+    "ref_dr": null,
+    "dr_tier": "unknown",
+    "accepts_non_ai": true,
+    "no_badge_required": true,
+    "link_type": "unknown",
+    "review_speed": "unknown",
+    "notes": "Free product listing path stated on the site; no account is needed, and any paid upgrade is optional."
   }
 ]
