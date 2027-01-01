@@ -15,7 +15,7 @@ Use this skill whenever an indie developer, SEO practitioner, or coding agent (C
 ## Step-by-Step Workflow
 
 1. **Prepare or point to your directory list** (`.csv` with a `url` column, `.json` array of strings or objects with `url`, or `.txt` with one URL per line).
-   - Built-in verified baseline dataset (134 entries): `data/tier-s-clean.csv` or `data/tier-s-clean.json`.
+   - Built-in verified baseline dataset (147 entries): `data/tier-s-clean.csv` or `data/tier-s-clean.json`.
 2. **Run the zero-dependency batch auditor**:
    ```bash
    python3 scripts/check_directories.py \
